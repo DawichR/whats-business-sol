@@ -50,7 +50,8 @@ Runs on every pull request and on every push to `main`:
 | Job | Checks |
 | --- | --- |
 | Docs | Same files in `docs/lang/en` and `docs/lang/es`; on pull requests, `status.md` updated in both languages if `apps/` or `packages/` changed |
-| Lint, types, tests | Install, lint, type check, tests and build on Ubuntu, macOS and Windows |
+| Lint, types, tests | Install, lint, type check, tests and build on Ubuntu and Windows (blocking) |
+| Lint, types, tests (macOS, non-blocking) | Same on macOS, only on `main`, weekly (Mondays) and on demand. GitHub's free macOS runners are often queued for a long time, so this job never blocks a pull request |
 
 The repository is public, so GitHub-hosted runners are free, macOS and Windows included.
 
@@ -71,7 +72,7 @@ It can also be run by hand: **Actions → Deploy → Run workflow**.
 GitHub → **Settings → Branches → Add branch ruleset** (or classic rule) for `main`:
 
 - Require a pull request before merging.
-- Require status checks to pass: `Docs (bilingual + status updated)` and the three `Lint, types, tests` jobs.
+- Require status checks to pass: `Docs (bilingual + status updated)` and the `Lint, types, tests` jobs for `ubuntu-latest` and `windows-latest` (not the macOS one).
 - Block force pushes.
 
 ## Dependencies

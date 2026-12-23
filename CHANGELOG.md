@@ -8,7 +8,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 - Phase 1: pnpm monorepo skeleton (`apps/`, `packages/`), shared TypeScript config, Biome lint.
 - `packages/core`: menu conversation flow (quotes, renewals, claims, questions, agent handoff, inactivity reset) with 11 tests.
-- CI (`.github/workflows/ci.yml`): lint, type check, tests and build on Ubuntu, macOS and Windows; docs parity and status-updated checks.
+- CI (`.github/workflows/ci.yml`): lint, type check, tests and build on Ubuntu and Windows for every pull request; macOS as a non-blocking job on `main`, weekly and on demand (free macOS runners are often unavailable); docs parity and status-updated checks.
 - CD (`.github/workflows/deploy.yml`): triggers Render deploy hooks after CI passes on `main`.
 - Dependabot for npm and GitHub Actions; pull request template.
 - Workflow guide in `docs/lang/en/workflow.md` and `docs/lang/es/workflow.md`; `CLAUDE.md` contributor rules.

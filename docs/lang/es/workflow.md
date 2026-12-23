@@ -50,7 +50,8 @@ Corre en cada pull request y en cada push a `main`:
 | Job | Qué revisa |
 | --- | --- |
 | Docs | Mismos archivos en `docs/lang/en` y `docs/lang/es`; en pull requests, que `status.md` se haya actualizado en ambos idiomas si cambió `apps/` o `packages/` |
-| Lint, types, tests | Instalación, lint, tipos, pruebas y build en Ubuntu, macOS y Windows |
+| Lint, types, tests | Instalación, lint, tipos, pruebas y build en Ubuntu y Windows (bloqueante) |
+| Lint, types, tests (macOS, no bloqueante) | Lo mismo en macOS, solo en `main`, cada semana (lunes) y a mano. Los runners gratis de macOS de GitHub suelen quedarse mucho tiempo en cola, así que este job nunca bloquea un pull request |
 
 El repositorio es público, así que los runners de GitHub son gratis, incluidos macOS y Windows.
 
@@ -71,7 +72,7 @@ También se puede correr a mano: **Actions → Deploy → Run workflow**.
 GitHub → **Settings → Branches → Add branch ruleset** (o regla clásica) para `main`:
 
 - Exigir pull request antes de fusionar.
-- Exigir que pasen los checks: `Docs (bilingual + status updated)` y los tres jobs `Lint, types, tests`.
+- Exigir que pasen los checks: `Docs (bilingual + status updated)` y los jobs `Lint, types, tests` de `ubuntu-latest` y `windows-latest` (no el de macOS).
 - Bloquear force push.
 
 ## Dependencias
