@@ -5,8 +5,8 @@
   "description": "WhatsApp webhook server: receives messages, runs the menu flow, replies, logs and hands cases to the agent.",
   "type": "module",
   "scripts": {
-    "dev": "node --disable-warning=ExperimentalWarning --watch src/main.ts",
-    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "dev": "node --use-system-ca --disable-warning=ExperimentalWarning --watch src/main.ts",
+    "start": "node --use-system-ca --disable-warning=ExperimentalWarning src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\""
   },

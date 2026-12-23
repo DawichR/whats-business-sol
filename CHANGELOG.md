@@ -4,6 +4,15 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+
+- Bot runs Node with `--use-system-ca`, so HTTPS works behind VPNs, proxies and antivirus that inspect TLS; clear error when the database cannot be reached.
+- `.npm/` ignored.
+
+### Docs
+
+- Twilio: sandbox number varies by account, one active tester in the new Console, certificate troubleshooting.
+
 ### Added
 
 - Twilio WhatsApp channel (works with the free sandbox): send text/media, form webhook parser, `X-Twilio-Signature` check; `WHATSAPP_PROVIDER=cloud-api|twilio`; `PUBLIC_URL` for signatures behind tunnels; docs `twilio-setup.md` (en/es).
