@@ -60,7 +60,7 @@ La base de datos usa el mismo driver en los dos lados: un archivo SQLite en loca
 
 ## Workflow y documentación viva
 
-- `ci.yml`: en cada push corre lint, tipos, pruebas y build en Ubuntu, macOS y Windows. Falla si cambia código sin actualizar `docs/lang/*/status.md`.
+- `ci.yml`: en cada pull request corre lint, tipos, pruebas y build en Ubuntu y Windows; macOS corre sin bloquear en `main` y cada semana. Falla si cambia código sin actualizar `docs/lang/*/status.md`.
 - `deploy.yml`: al fusionar en `main`, publica en Render.
 - `status.md` (ambos idiomas): qué tiene la app, dónde está cada cosa y cómo usarla.
 - `WORKFLOW.md`: ramas, commits, cómo correr, probar y publicar.

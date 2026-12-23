@@ -60,7 +60,7 @@ The database uses the same driver in both places: a local SQLite file and Turso 
 
 ## Workflow and living documentation
 
-- `ci.yml`: on every push runs lint, type check, tests and build on Ubuntu, macOS and Windows. Fails if code changes without updating `docs/lang/*/status.md`.
+- `ci.yml`: on every pull request runs lint, type check, tests and build on Ubuntu and Windows; macOS runs non-blocking on `main` and weekly. Fails if code changes without updating `docs/lang/*/status.md`.
 - `deploy.yml`: on merge to `main`, deploys to Render.
 - `status.md` (both languages): what the app has, where each thing is and how to use it.
 - `WORKFLOW.md`: branches, commits, how to run, test and publish.

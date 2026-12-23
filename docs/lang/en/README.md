@@ -3,6 +3,7 @@
 | Document | What it covers |
 | --- | --- |
 | [status.md](status.md) | What exists today, where it is, how to use it. Updated on every change. |
+| [workflow.md](workflow.md) | Setup on macOS/Windows, GitHub flow, CI/CD, protecting `main`. |
 | [architecture.md](architecture.md) | Monorepo layout, ports and adapters, stack per environment, cache, back-office, CI, phases. |
 | [bot-flow.md](bot-flow.md) | The conversation menu and replies the bot sends. |
 | [whatsapp-setup.md](whatsapp-setup.md) | Create the Meta app, use the test number, send the first message, echo bot, webhook. |
