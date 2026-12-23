@@ -1,16 +1,31 @@
 import type { BotTexts } from './types.ts';
 
-/** Default customer-facing texts (Spanish, Dominican Republic market). */
-export const defaultTexts: BotTexts = {
-  menu:
-    '¡Hola! 👋 Gracias por escribirnos.\n' +
-    'Le atendemos 24/7 en todo lo relacionado con sus seguros.\n\n' +
+/** Default motivational line under the greeting when a business name is set. */
+export const DEFAULT_TAGLINE = 'Protegemos lo que más quiere, para que usted viva tranquilo. 🛡️';
+
+/**
+ * Welcome menu. With a business name it greets by name and adds a motivational line;
+ * without one it uses a generic greeting.
+ */
+export function menuText(opts: { businessName?: string | undefined; tagline?: string | undefined } = {}): string {
+  const name = opts.businessName?.trim();
+  const greeting = name
+    ? `¡Hola! 👋 Bienvenido a *${name}*.\n${opts.tagline?.trim() || DEFAULT_TAGLINE}\nLe atendemos 24/7.`
+    : '¡Hola! 👋 Gracias por escribirnos.\nLe atendemos 24/7 en todo lo relacionado con sus seguros.';
+  return (
+    `${greeting}\n\n` +
     '¿En qué le podemos ayudar hoy? Responda con el número de la opción:\n\n' +
     '1️⃣ Cotizar seguro de vehículo o salud\n' +
     '2️⃣ Renovar su póliza\n' +
     '3️⃣ Reportar o dar seguimiento a un reclamo\n' +
     '4️⃣ Otras consultas\n\n' +
-    'Puede escribir *0* en cualquier momento para volver a este menú.',
+    'Puede escribir *0* en cualquier momento para volver a este menú.'
+  );
+}
+
+/** Default customer-facing texts (Spanish, Dominican Republic market). */
+export const defaultTexts: BotTexts = {
+  menu: menuText(),
   quoteType:
     '¿Qué tipo de seguro desea cotizar?\n\n' +
     '1 - Vehículo – Ley\n' +

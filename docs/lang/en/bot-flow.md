@@ -5,8 +5,9 @@ Customer-facing texts are in Spanish (the client's market is the Dominican Repub
 ## Main menu
 
 ```text
-¡Hola! 👋 Gracias por escribirnos.                                  (Hi! Thanks for writing to us.)
-Le atendemos 24/7 en todo lo relacionado con sus seguros.           (We're here 24/7 for your insurance.)
+¡Hola! 👋 Bienvenido a *Joan Seguros*.                              (Hi! Welcome to Joan Seguros.)
+Protegemos lo que más quiere, para que usted viva tranquilo. 🛡️     (We protect what you love, so you can live at ease.)
+Le atendemos 24/7.                                                  (We're here 24/7.)
 
 ¿En qué le podemos ayudar hoy? Responda con el número de la opción: (How can we help? Reply with the number.)
 
@@ -18,7 +19,7 @@ Le atendemos 24/7 en todo lo relacionado con sus seguros.           (We're here 
 Puede escribir *0* en cualquier momento para volver a este menú.   (Type 0 anytime to come back here.)
 ```
 
-Instagram and Facebook links are shown under the menu.
+The name comes from `BUSINESS_NAME` and the motivational line from `BUSINESS_TAGLINE` (a default is used when empty). Without `BUSINESS_NAME` the greeting is generic. Instagram and Facebook links are shown under the menu.
 
 ## Replies per option
 

@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- `BUSINESS_NAME` and `BUSINESS_TAGLINE`: the welcome greets by business name ("Bienvenido a …") with a motivational line.
+
 ### Changed
 
 - Friendlier welcome menu: greeting, clearer option names with emoji numbers, and a reminder that "0" returns to the menu.

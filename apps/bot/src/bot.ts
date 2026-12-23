@@ -1,6 +1,6 @@
 import { type Cache, cacheKeys, cacheTtl } from '@wbs/cache';
 import type { Channel, InboundMessage, MediaKind } from '@wbs/channels';
-import { defaultTexts, type Session, step, withSocialLinks } from '@wbs/core';
+import { defaultTexts, menuText, type Session, step, withSocialLinks } from '@wbs/core';
 import type { Repositories } from '@wbs/db';
 
 export interface BotDeps {
@@ -8,6 +8,10 @@ export interface BotDeps {
   repos: Repositories;
   cache: Cache;
   agentPhone?: string | undefined;
+  /** Shown in the welcome ("Bienvenido a …"). */
+  businessName?: string | undefined;
+  /** Motivational line under the greeting; a default is used when empty. */
+  tagline?: string | undefined;
   instagramUrl?: string | undefined;
   facebookUrl?: string | undefined;
   sessionResetHours?: number;
@@ -28,7 +32,7 @@ export function createBot(deps: BotDeps) {
   const log = deps.log ?? (() => undefined);
   const texts = {
     ...defaultTexts,
-    menu: withSocialLinks(defaultTexts.menu, {
+    menu: withSocialLinks(menuText({ businessName: deps.businessName, tagline: deps.tagline }), {
       ...(deps.instagramUrl ? { instagram: deps.instagramUrl } : {}),
       ...(deps.facebookUrl ? { facebook: deps.facebookUrl } : {}),
     }),

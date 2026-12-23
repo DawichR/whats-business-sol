@@ -29,6 +29,8 @@ export interface BotConfig {
   };
   /** Agent's WhatsApp number (international, digits only). Receives new cases and can reply with /r. */
   agentPhone: string | undefined;
+  businessName: string | undefined;
+  tagline: string | undefined;
   instagramUrl: string | undefined;
   facebookUrl: string | undefined;
   sessionResetHours: number;
@@ -94,6 +96,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
       pairingPhone: digits(env.BAILEYS_PAIRING_PHONE),
     },
     agentPhone: digits(env.AGENT_PHONE),
+    businessName: opt(env.BUSINESS_NAME),
+    tagline: opt(env.BUSINESS_TAGLINE),
     instagramUrl: opt(env.INSTAGRAM_URL),
     facebookUrl: opt(env.FACEBOOK_URL),
     sessionResetHours: resetHours,
