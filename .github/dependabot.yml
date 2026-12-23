@@ -8,6 +8,13 @@ updates:
     groups:
       dev-tooling:
         dependency-type: development
+    ignore:
+      # Major versions are adopted on purpose in their own PR, not automatically.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # @types/node must match the Node major in .nvmrc (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

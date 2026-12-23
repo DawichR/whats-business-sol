@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub Actions: `actions/checkout` v7, `actions/setup-node` v7, `pnpm/action-setup` v6.
+- CI skips the `status.md` check on Dependabot pull requests.
+- Dependabot ignores major updates of `typescript` and `@types/node`.
+
 ### Added
 
 - `pnpm-lock.yaml`: CI now installs with `--frozen-lockfile` and caches pnpm downloads.
