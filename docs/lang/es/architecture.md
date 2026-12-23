@@ -13,20 +13,20 @@ Un monorepo en TypeScript con dos apps (bot y back-office) y un paquete por resp
 ```text
 whats-business-sol/
   apps/
-    bot/        Servidor del webhook (Fastify): recibe mensajes, ejecuta el flujo, recordatorios diarios
+    bot/        Servidor del webhook (Node http): recibe mensajes, ejecuta el flujo, pasa casos al agente
     admin/      Back-office (Next.js): panel, conversaciones, casos, logs, pólizas, QR de Baileys
   packages/
     core/       Dominio: menú, estados, casos. Sin dependencias externas, totalmente probado
     channels/   Adaptadores de WhatsApp: cloud-api (oficial) y baileys (no oficial)
     db/         Esquema, migraciones y repositorios (node:sqlite en local, Turso por HTTP)
     cache/      Caché en memoria (local) o Redis (Upstash, en la nube)
-    config/     Variables de entorno validadas al arrancar
-    logger/     Logs estructurados (pino)
   docs/lang/en, docs/lang/es   Documentación bilingüe
   .github/workflows/           ci.yml y deploy.yml
   WORKFLOW.md   Cómo trabajar en el repo
   CHANGELOG.md  Qué cambió en cada versión
 ```
+
+La configuración se valida al arrancar dentro de cada app (`apps/bot/src/config.ts`) y los logs son líneas JSON en la salida estándar; los paquetes `config` y `logger` se separarán solo si otra app los necesita.
 
 ## Tecnología por entorno
 

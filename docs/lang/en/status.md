@@ -4,7 +4,7 @@ _Last updated: 2026-12-23_
 
 ## Current phase
 
-Phases 1–3 done: skeleton, CI/CD, docs, core menu flow, database and cache. Next: the bot app with the Cloud API channel (phase 4).
+Phases 1–4 done: skeleton, CI/CD, docs, menu flow, database, cache and the WhatsApp bot with the official Cloud API. Next: test it with your phone, then the back-office (phase 6) or Baileys (phase 5).
 
 ## What exists
 
@@ -32,12 +32,18 @@ Phases 1–3 done: skeleton, CI/CD, docs, core menu flow, database and cache. Ne
 | Contributor rules | `CLAUDE.md` | Read before changing code |
 | Workflow guide | `docs/lang/en/workflow.md` | Setup, daily flow, CI/CD, protecting `main` |
 | Changelog | `CHANGELOG.md` | Add entries under **Unreleased** |
-| App placeholders | `apps/bot`, `apps/admin` | README only; built in phases 4 and 6 |
+| WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md) |
+| Bot configuration | `apps/bot/src/config.ts` | Env variables, validated at start |
+| Bot tests (13) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
+| Cloud API channel | `packages/channels` | `createCloudApiChannel`, `parseCloudWebhook`, `verifyCloudSignature` |
+| Channel tests (4) | `packages/channels/test/` | `pnpm test` |
+| Back-office placeholder | `apps/admin` | README only; built in phase 6 |
 
 ## Next
 
 1. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
-2. Phase 4: `apps/bot` webhook server with the Cloud API channel, using `core`, `db` and `cache`.
+2. Fill `.env` (WhatsApp test number + Turso token), run `pnpm dev:bot` with a tunnel and write "hola" from your phone.
+3. Phase 6: Next.js back-office reading the same database.
 
 ## Open items
 

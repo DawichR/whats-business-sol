@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added (phase 4)
+
+- `apps/bot`: WhatsApp webhook server on Node's `http` (health, Meta verification, signed POST), menu flow with session in cache, history and cases in the database, agent notifications with forwarded media, agent commands `/r` and `/menu`, webhook logs; env validation; 13 tests.
+- `packages/channels`: Cloud API channel (send text/media, mark read), webhook parser, signature check; 4 tests.
+- Root scripts `dev:bot` and `start:bot`; docs `bot.md` (en/es).
+
 ### Changed
 
 - Turso database `whats-business-sol` (AWS US East, Virginia) is now the default `DATABASE_URL` for local and cloud; SQLite file kept for offline work.

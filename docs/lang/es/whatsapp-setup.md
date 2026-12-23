@@ -26,7 +26,7 @@ La [guía del webhook de prueba](https://developers.facebook.com/documentation/b
 
 ## 5. Webhook de nuestro bot
 
-1. Corre el bot en local (`pnpm dev`) y exponlo: `cloudflared tunnel --url http://localhost:3000` o `ngrok http 3000`.
+1. Corre el bot en local (`pnpm dev:bot`, ver [bot.md](bot.md)) y exponlo: `cloudflared tunnel --url http://localhost:3000` o `ngrok http 3000`.
 2. En **WhatsApp → Configuration → Webhook**:
    - **Callback URL**: `https://<tu-tunel>/webhook`
    - **Verify token**: el valor de `WHATSAPP_VERIFY_TOKEN` en `.env`
