@@ -1,0 +1,32 @@
+# Flujo del bot
+
+## Menú inicial
+
+```text
+Hola, atendemos 24/7.
+Escriba el número de la opción que desea:
+1 - Cotizar vehículo o salud
+2 - Renovar
+3 - Asistencia con reclamo
+4 - Otras consultas
+```
+
+Al pie del menú van los enlaces de Instagram y Facebook.
+
+## Respuestas por opción
+
+| Opción | El bot pregunta | Después |
+| --- | --- | --- |
+| 1 | ¿Qué tipo de seguro desea cotizar? Vehículo (Ley, Semifull, Full) o Salud | Según el tipo, pasa a la fila siguiente |
+| 1 → Vehículo | Envíeme matrícula, cédula y licencia | "Gracias por los datos, en un momento le doy respuesta" y aviso al agente |
+| 1 → Salud | Envíeme la cédula de los asegurados y, si hay menores, sus edades | Igual |
+| 2 | Para renovar solo necesito el número de póliza | Igual |
+| 3 | Envíeme el número de reclamo | Igual |
+| 4 | Dígame su consulta y le oriento | Igual |
+
+## Reglas
+
+- `0` o `menu` vuelve al menú en cualquier momento.
+- Tras 12 horas sin actividad, el siguiente mensaje muestra el menú otra vez.
+- Cuando el cliente ya entregó sus datos, el bot no interrumpe: reenvía cada mensaje al agente.
+- Recordatorio de vencimiento a cada cliente 15, 7 y 1 día antes (requiere plantilla aprobada por Meta).

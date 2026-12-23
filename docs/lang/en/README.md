@@ -1,0 +1,12 @@
+# Documentation (English)
+
+| Document | What it covers |
+| --- | --- |
+| [status.md](status.md) | What exists today, where it is, how to use it. Updated on every change. |
+| [architecture.md](architecture.md) | Monorepo layout, ports and adapters, stack per environment, cache, back-office, CI, phases. |
+| [bot-flow.md](bot-flow.md) | The conversation menu and replies the bot sends. |
+| [whatsapp-setup.md](whatsapp-setup.md) | Create the Meta app, use the test number, send the first message, echo bot, webhook. |
+| [free-options.md](free-options.md) | Free WhatsApp APIs and free hosting, with their limits and risks. |
+| [references.md](references.md) | Official documentation and service links. |
+
+Versión en español: [../es/README.md](../es/README.md)
