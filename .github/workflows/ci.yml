@@ -20,13 +20,14 @@ jobs:
     name: Docs (bilingual + status updated)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Same files in docs/lang/en and docs/lang/es
         run: bash scripts/check-docs-parity.sh
       - name: status.md updated in both languages when code changes
-        if: github.event_name == 'pull_request'
+        # Dependabot only bumps versions; it cannot (and need not) update status.md.
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         run: bash scripts/check-docs-updated.sh "origin/${{ github.base_ref }}"
 
   test:
@@ -38,9 +39,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: ${{ hashFiles('pnpm-lock.yaml') != '' && 'pnpm' || '' }}
@@ -67,9 +68,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: ${{ hashFiles('pnpm-lock.yaml') != '' && 'pnpm' || '' }}

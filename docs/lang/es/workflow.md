@@ -49,7 +49,7 @@ Corre en cada pull request y en cada push a `main`:
 
 | Job | Qué revisa |
 | --- | --- |
-| Docs | Mismos archivos en `docs/lang/en` y `docs/lang/es`; en pull requests, que `status.md` se haya actualizado en ambos idiomas si cambió `apps/` o `packages/` |
+| Docs | Mismos archivos en `docs/lang/en` y `docs/lang/es`; en pull requests (salvo los de Dependabot), que `status.md` se haya actualizado en ambos idiomas si cambió `apps/` o `packages/` |
 | Lint, types, tests | Instalación, lint, tipos, pruebas y build en Ubuntu y Windows (bloqueante) |
 | Lint, types, tests (macOS, no bloqueante) | Lo mismo en macOS, solo en `main`, cada semana (lunes) y a mano. Los runners gratis de macOS de GitHub suelen quedarse mucho tiempo en cola, así que este job nunca bloquea un pull request |
 
@@ -77,4 +77,4 @@ GitHub → **Settings → Branches → Add branch ruleset** (o regla clásica) p
 
 ## Dependencias
 
-Dependabot abre pull requests semanales para paquetes npm y GitHub Actions. Pasan por el mismo CI.
+Dependabot abre pull requests semanales para paquetes npm y GitHub Actions. Pasan por el mismo CI, salvo el chequeo de `status.md`. Las versiones mayores de `typescript` y `@types/node` se ignoran: se suben a propósito en su propio pull request (`@types/node` debe coincidir con la versión mayor de Node en `.nvmrc`).
