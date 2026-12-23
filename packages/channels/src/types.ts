@@ -32,3 +32,22 @@ export interface Channel {
   /** Shows the blue ticks to the customer. Best-effort. */
   markRead(messageId: string): Promise<void>;
 }
+
+/** An incoming webhook HTTP request, as the server received it. */
+export interface WebhookRequest {
+  rawBody: Buffer;
+  headers: Record<string, string | string[] | undefined>;
+  /** Full public URL the provider called (needed by some signature schemes). */
+  url: string;
+}
+
+/** How to read and authenticate one provider's incoming webhook. */
+export interface WebhookAdapter {
+  readonly name: string;
+  /** True when the request really comes from the provider (signature check). */
+  verify(req: WebhookRequest): boolean;
+  /** Customer messages in the request; throws on an unreadable body. */
+  parse(req: WebhookRequest): InboundMessage[];
+  /** What to answer the provider once the request is accepted. */
+  readonly ack: { contentType: string; body: string };
+}

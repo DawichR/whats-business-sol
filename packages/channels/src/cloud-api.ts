@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { Channel, InboundMessage, MediaKind, SendResult } from './types.ts';
+import type { Channel, InboundMessage, MediaKind, SendResult, WebhookAdapter } from './types.ts';
 
 export interface CloudApiOptions {
   /** Access token (temporary from API Setup, or a system-user token). */
@@ -113,4 +113,18 @@ export function verifyCloudSignature(rawBody: string | Buffer, header: string | 
   const expected = createHmac('sha256', appSecret).update(rawBody).digest();
   const given = Buffer.from(header.slice('sha256='.length), 'hex');
   return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/** Webhook adapter for the Cloud API. Without an app secret, signatures are not checked (local testing only). */
+export function createCloudApiWebhook(appSecret?: string): WebhookAdapter {
+  return {
+    name: 'cloud-api',
+    verify(req) {
+      if (!appSecret) return true;
+      const sig = req.headers['x-hub-signature-256'];
+      return verifyCloudSignature(req.rawBody, Array.isArray(sig) ? sig[0] : sig, appSecret);
+    },
+    parse: (req) => parseCloudWebhook(JSON.parse(req.rawBody.toString('utf8'))),
+    ack: { contentType: 'application/json', body: '{"received":true}' },
+  };
 }

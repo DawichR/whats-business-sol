@@ -4,6 +4,14 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- Twilio WhatsApp channel (works with the free sandbox): send text/media, form webhook parser, `X-Twilio-Signature` check; `WHATSAPP_PROVIDER=cloud-api|twilio`; `PUBLIC_URL` for signatures behind tunnels; docs `twilio-setup.md` (en/es).
+
+### Changed
+
+- Bot server takes a provider `WebhookAdapter` (verify, parse, ack) instead of Cloud API specifics.
+
 ### Docs
 
 - WhatsApp setup: prerequisites (Facebook Page, business portfolio `joanseguross`, adding the developer as admin).

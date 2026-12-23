@@ -34,15 +34,15 @@ Phases 1–4 done: skeleton, CI/CD, docs, menu flow, database, cache and the Wha
 | Changelog | `CHANGELOG.md` | Add entries under **Unreleased** |
 | WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md) |
 | Bot configuration | `apps/bot/src/config.ts` | Env variables, validated at start |
-| Bot tests (13) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
-| Cloud API channel | `packages/channels` | `createCloudApiChannel`, `parseCloudWebhook`, `verifyCloudSignature` |
-| Channel tests (4) | `packages/channels/test/` | `pnpm test` |
+| Bot tests (16) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
+| WhatsApp channels | `packages/channels` | Cloud API and Twilio: channel (send) + webhook adapter (verify, parse); pick with `WHATSAPP_PROVIDER` |
+| Channel tests (11) | `packages/channels/test/` | `pnpm test` (incl. Twilio's published signature example) |
 | Back-office placeholder | `apps/admin` | README only; built in phase 6 |
 
 ## Next
 
 1. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
-2. Fill `.env` (WhatsApp test number + Turso token), run `pnpm dev:bot` with a tunnel and write "hola" from your phone.
+2. Test on your phone with the Twilio Sandbox ([twilio-setup.md](twilio-setup.md)). The Meta route waits for the client's business portfolio.
 3. Phase 6: Next.js back-office reading the same database.
 
 ## Open items

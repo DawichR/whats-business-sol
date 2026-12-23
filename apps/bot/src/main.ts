@@ -1,7 +1,14 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createCache } from '@wbs/cache';
-import { createCloudApiChannel } from '@wbs/channels';
+import {
+  type Channel,
+  createCloudApiChannel,
+  createCloudApiWebhook,
+  createTwilioChannel,
+  createTwilioWebhook,
+  type WebhookAdapter,
+} from '@wbs/channels';
 import { openDatabase } from '@wbs/db';
 import { createBot } from './bot.ts';
 import { ConfigError, loadConfig } from './config.ts';
@@ -27,11 +34,23 @@ try {
 
 const db = await openDatabase({ url: config.database.url, authToken: config.database.authToken });
 const cache = createCache({ upstashUrl: config.cache.upstashUrl, upstashToken: config.cache.upstashToken });
-const channel = createCloudApiChannel({
-  token: config.whatsapp.token,
-  phoneNumberId: config.whatsapp.phoneNumberId,
-  graphVersion: config.whatsapp.graphVersion,
-});
+let channel: Channel;
+let webhook: WebhookAdapter;
+if (config.provider === 'twilio') {
+  channel = createTwilioChannel({
+    accountSid: config.twilio.accountSid,
+    authToken: config.twilio.authToken,
+    from: config.twilio.from,
+  });
+  webhook = createTwilioWebhook(config.twilio.authToken, { validate: config.twilio.validateSignature });
+} else {
+  channel = createCloudApiChannel({
+    token: config.whatsapp.token,
+    phoneNumberId: config.whatsapp.phoneNumberId,
+    graphVersion: config.whatsapp.graphVersion,
+  });
+  webhook = createCloudApiWebhook(config.whatsapp.appSecret);
+}
 
 const bot = createBot({
   channel,
@@ -47,8 +66,9 @@ const bot = createBot({
 const server = createBotServer({
   bot,
   repos: db.repos,
-  verifyToken: config.whatsapp.verifyToken,
-  appSecret: config.whatsapp.appSecret,
+  webhook,
+  verifyToken: config.provider === 'cloud-api' ? config.whatsapp.verifyToken : undefined,
+  publicUrl: config.publicUrl,
   info: { db: db.driver.kind, cache: cache.kind, channel: channel.name },
   log,
 });
@@ -58,7 +78,9 @@ server.listen(config.port, () => {
     url: `http://localhost:${config.port}/webhook`,
     db: db.driver.kind,
     cache: cache.kind,
-    signatureCheck: Boolean(config.whatsapp.appSecret),
+    provider: config.provider,
+    signatureCheck:
+      config.provider === 'twilio' ? config.twilio.validateSignature : Boolean(config.whatsapp.appSecret),
     agent: config.agentPhone ? 'set' : 'not set',
   });
 });

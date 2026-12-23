@@ -1,5 +1,10 @@
+export type Provider = 'cloud-api' | 'twilio';
+
 export interface BotConfig {
   port: number;
+  provider: Provider;
+  /** Public base URL of this server, when a proxy hides it (used for Twilio signatures). */
+  publicUrl: string | undefined;
   whatsapp: {
     token: string;
     phoneNumberId: string;
@@ -7,6 +12,13 @@ export interface BotConfig {
     /** When set, every POST must carry a valid X-Hub-Signature-256. Required in production. */
     appSecret: string | undefined;
     graphVersion: string;
+  };
+  twilio: {
+    accountSid: string;
+    authToken: string;
+    /** Sender address, e.g. whatsapp:+14155238886 (sandbox). */
+    from: string;
+    validateSignature: boolean;
   };
   /** Agent's WhatsApp number (international, digits only). Receives new cases and can reply with /r. */
   agentPhone: string | undefined;
@@ -21,11 +33,20 @@ export class ConfigError extends Error {}
 
 const digits = (v: string | undefined) => v?.replace(/\D/g, '') || undefined;
 const opt = (v: string | undefined) => (v?.trim() ? v.trim() : undefined);
+const REQUIRED: Record<Provider, string[]> = {
+  'cloud-api': ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_VERIFY_TOKEN'],
+  twilio: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'],
+};
 
 /** Reads and validates configuration from environment variables. Throws ConfigError listing every problem. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
-  const missing = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_NUMBER_ID', 'WHATSAPP_VERIFY_TOKEN'].filter((k) => !opt(env[k]));
-  const problems = missing.map((k) => `${k} is required`);
+  const problems: string[] = [];
+  const providerRaw = opt(env.WHATSAPP_PROVIDER) ?? 'cloud-api';
+  if (providerRaw !== 'cloud-api' && providerRaw !== 'twilio') {
+    problems.push(`WHATSAPP_PROVIDER must be "cloud-api" or "twilio" (got "${providerRaw}")`);
+  }
+  const provider: Provider = providerRaw === 'twilio' ? 'twilio' : 'cloud-api';
+  for (const k of REQUIRED[provider]) if (!opt(env[k])) problems.push(`${k} is required`);
 
   const port = Number(env.PORT ?? 3000);
   if (!Number.isInteger(port) || port <= 0) problems.push('PORT must be a positive integer');
@@ -36,7 +57,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
   const dbToken = opt(env.DATABASE_AUTH_TOKEN);
   if (/^(libsql|https):\/\//.test(dbUrl) && !dbToken) problems.push('DATABASE_AUTH_TOKEN is required for a Turso DATABASE_URL');
 
-  if (env.NODE_ENV === 'production' && !opt(env.WHATSAPP_APP_SECRET)) {
+  if (env.NODE_ENV === 'production' && provider === 'cloud-api' && !opt(env.WHATSAPP_APP_SECRET)) {
     problems.push('WHATSAPP_APP_SECRET is required in production (webhook signature check)');
   }
 
@@ -44,12 +65,20 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
 
   return {
     port,
+    provider,
+    publicUrl: opt(env.PUBLIC_URL),
     whatsapp: {
       token: opt(env.WHATSAPP_TOKEN) ?? '',
       phoneNumberId: opt(env.WHATSAPP_PHONE_NUMBER_ID) ?? '',
       verifyToken: opt(env.WHATSAPP_VERIFY_TOKEN) ?? '',
       appSecret: opt(env.WHATSAPP_APP_SECRET),
       graphVersion: opt(env.GRAPH_API_VERSION) ?? 'v24.0',
+    },
+    twilio: {
+      accountSid: opt(env.TWILIO_ACCOUNT_SID) ?? '',
+      authToken: opt(env.TWILIO_AUTH_TOKEN) ?? '',
+      from: opt(env.TWILIO_WHATSAPP_FROM) ?? 'whatsapp:+14155238886',
+      validateSignature: env.TWILIO_VALIDATE_SIGNATURE !== 'false',
     },
     agentPhone: digits(env.AGENT_PHONE),
     instagramUrl: opt(env.INSTAGRAM_URL),

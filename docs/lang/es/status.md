@@ -34,15 +34,15 @@ Fases 1 a 4 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Changelog | `CHANGELOG.md` | Agregar entradas bajo **Unreleased** |
 | Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md) |
 | Configuración del bot | `apps/bot/src/config.ts` | Variables de entorno, validadas al arrancar |
-| Pruebas del bot (13) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
-| Canal Cloud API | `packages/channels` | `createCloudApiChannel`, `parseCloudWebhook`, `verifyCloudSignature` |
-| Pruebas del canal (4) | `packages/channels/test/` | `pnpm test` |
+| Pruebas del bot (16) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
+| Canales de WhatsApp | `packages/channels` | Cloud API y Twilio: canal (enviar) + adaptador de webhook (verificar, leer); se elige con `WHATSAPP_PROVIDER` |
+| Pruebas de los canales (11) | `packages/channels/test/` | `pnpm test` (incluye el ejemplo de firma publicado por Twilio) |
 | Back-office pendiente | `apps/admin` | Solo README; se construye en la fase 6 |
 
 ## Siguiente
 
 1. Proteger `main` (ver [workflow.md](workflow.md#proteger-main-recomendado-gratis)).
-2. Completar `.env` (número de prueba de WhatsApp + token de Turso), correr `pnpm dev:bot` con un túnel y escribir "hola" desde tu teléfono.
+2. Probar en tu teléfono con el Sandbox de Twilio ([twilio-setup.md](twilio-setup.md)). La ruta de Meta espera el portfolio comercial del cliente.
 3. Fase 6: back-office en Next.js leyendo la misma base.
 
 ## Pendientes

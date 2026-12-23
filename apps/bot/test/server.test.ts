@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
+import { createCloudApiWebhook, createTwilioWebhook, twilioSignature, type WebhookAdapter } from '@wbs/channels';
 import { loadConfig } from '../src/config.ts';
 import { createBotServer } from '../src/server.ts';
 import { setup } from './helpers.ts';
 
-async function start(appSecret?: string) {
+async function start(appSecret?: string, webhook: WebhookAdapter = createCloudApiWebhook(appSecret)) {
   const ctx = await setup();
   const server = createBotServer({
     bot: ctx.bot,
     repos: ctx.db.repos,
-    verifyToken: 'verify-me',
-    appSecret,
+    webhook,
+    verifyToken: webhook.name === 'cloud-api' ? 'verify-me' : undefined,
     info: { db: 'sqlite' },
   });
   await new Promise<void>((r) => server.listen(0, r));
@@ -127,4 +128,68 @@ test('config: reports every missing variable and requires a token for Turso', ()
   assert.equal(c.agentPhone, '18095551234');
   assert.equal(c.database.url, 'file:./data/dev.db');
   assert.equal(c.whatsapp.graphVersion, 'v24.0');
+});
+
+test('Twilio: signed form webhook gets TwiML, replies go out, unsigned is rejected', async () => {
+  const s = await start(undefined, createTwilioWebhook('twilio-token'));
+  try {
+    const form = new URLSearchParams({
+      MessageSid: 'SM1',
+      From: 'whatsapp:+18291112222',
+      WaId: '18291112222',
+      ProfileName: 'Ana',
+      Body: 'hola',
+      NumMedia: '0',
+    });
+    const url = `${s.base}/webhook`;
+    const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    const unsigned = await fetch(url, { method: 'POST', body: form.toString(), headers });
+    assert.equal(unsigned.status, 401);
+
+    const res = await fetch(url, {
+      method: 'POST',
+      body: form.toString(),
+      headers: { ...headers, 'X-Twilio-Signature': twilioSignature('twilio-token', url, form) },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'text/xml');
+    assert.match(await res.text(), /<Response><\/Response>/);
+    await s.server.idle();
+    assert.equal(s.channel.sent[0]?.to, '18291112222');
+    assert.equal((await s.db.repos.webhookLogs.listRecent())[0]?.channel, 'twilio');
+    // Meta's GET handshake is not offered for Twilio
+    assert.equal((await fetch(`${url}?hub.mode=subscribe&hub.verify_token=x&hub.challenge=1`)).status, 403);
+  } finally {
+    await s.stop();
+  }
+});
+
+test('Twilio: signature uses PUBLIC_URL / X-Forwarded-Proto when behind a tunnel', async () => {
+  const ctx = await setup();
+  const server = createBotServer({
+    bot: ctx.bot,
+    repos: ctx.db.repos,
+    webhook: createTwilioWebhook('t'),
+    publicUrl: 'https://abc.trycloudflare.com',
+  });
+  await new Promise<void>((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    const form = new URLSearchParams({ MessageSid: 'SM9', From: 'whatsapp:+1809', Body: 'hola' });
+    const sig = twilioSignature('t', 'https://abc.trycloudflare.com/webhook', form);
+    const res = await fetch(`${base}/webhook`, { method: 'POST', body: form.toString(), headers: { 'X-Twilio-Signature': sig } });
+    assert.equal(res.status, 200);
+    await server.idle();
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('config: twilio provider needs only Twilio credentials and defaults to the sandbox sender', () => {
+  assert.throws(() => loadConfig({ WHATSAPP_PROVIDER: 'twilio' }), /TWILIO_ACCOUNT_SID is required[\s\S]*TWILIO_AUTH_TOKEN/);
+  assert.throws(() => loadConfig({ WHATSAPP_PROVIDER: 'telegram' }), /must be "cloud-api" or "twilio"/);
+  const c = loadConfig({ WHATSAPP_PROVIDER: 'twilio', TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 't' });
+  assert.equal(c.provider, 'twilio');
+  assert.equal(c.twilio.from, 'whatsapp:+14155238886');
+  assert.equal(c.twilio.validateSignature, true);
 });
