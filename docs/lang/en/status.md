@@ -32,7 +32,7 @@ Phases 1–4 done: skeleton, CI/CD, docs, menu flow, database, cache and the Wha
 | Contributor rules | `CLAUDE.md` | Read before changing code |
 | Workflow guide | `docs/lang/en/workflow.md` | Setup, daily flow, CI/CD, protecting `main` |
 | Changelog | `CHANGELOG.md` | Add entries under **Unreleased** |
-| WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md) |
+| WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md). Runs Node with `--use-system-ca` (works behind TLS-inspecting VPNs/proxies) |
 | Bot configuration | `apps/bot/src/config.ts` | Env variables, validated at start |
 | Bot tests (16) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
 | WhatsApp channels | `packages/channels` | Cloud API and Twilio: channel (send) + webhook adapter (verify, parse); pick with `WHATSAPP_PROVIDER` |

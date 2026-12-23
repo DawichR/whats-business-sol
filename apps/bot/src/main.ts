@@ -32,7 +32,18 @@ try {
   throw err;
 }
 
-const db = await openDatabase({ url: config.database.url, authToken: config.database.authToken });
+let db: Awaited<ReturnType<typeof openDatabase>>;
+try {
+  db = await openDatabase({ url: config.database.url, authToken: config.database.authToken });
+} catch (err) {
+  const e = err as Error & { cause?: { code?: string } };
+  const code = e.cause?.code ?? '';
+  const hint = /CERT|SELF_SIGNED|UNABLE_TO_VERIFY/.test(code)
+    ? 'A proxy, VPN or antivirus is inspecting HTTPS. Run with --use-system-ca (already in pnpm dev:bot / start:bot) so Node trusts the macOS/Windows certificate store.'
+    : 'Check DATABASE_URL and DATABASE_AUTH_TOKEN, or use DATABASE_URL=file:./data/dev.db to work offline.';
+  console.error(`Could not open the database (${config.database.url.split('?')[0]}): ${e.message}${code ? ` [${code}]` : ''}\n${hint}`);
+  process.exit(1);
+}
 const cache = createCache({ upstashUrl: config.cache.upstashUrl, upstashToken: config.cache.upstashToken });
 let channel: Channel;
 let webhook: WebhookAdapter;
