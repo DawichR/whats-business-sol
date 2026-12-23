@@ -99,6 +99,8 @@ const bot = createBot({
   repos: db.repos,
   cache,
   agentPhone: config.agentPhone,
+  businessName: config.businessName,
+  tagline: config.tagline,
   instagramUrl: config.instagramUrl,
   facebookUrl: config.facebookUrl,
   sessionResetHours: config.sessionResetHours,

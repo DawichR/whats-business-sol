@@ -40,6 +40,8 @@ Use `https://<tunnel>/webhook` as the Callback URL in Meta ([whatsapp-setup.md](
 | `WHATSAPP_APP_SECRET` | In production | App settings → Basic → App secret. Enables the `X-Hub-Signature-256` check |
 | `GRAPH_API_VERSION` | No | Default `v24.0` |
 | `AGENT_PHONE` | No | Agent's WhatsApp, digits only. Receives new cases and can reply with commands |
+| `BUSINESS_NAME` | No | Welcome says "Bienvenido a *name*" plus a motivational line; empty = generic greeting |
+| `BUSINESS_TAGLINE` | No | Replaces the default motivational line |
 | `INSTAGRAM_URL`, `FACEBOOK_URL` | No | Shown under the menu |
 | `SESSION_RESET_HOURS` | No | Default 12 |
 | `PORT` | No | Default 3000 |

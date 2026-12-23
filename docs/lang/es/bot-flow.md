@@ -3,8 +3,9 @@
 ## Menú inicial
 
 ```text
-¡Hola! 👋 Gracias por escribirnos.
-Le atendemos 24/7 en todo lo relacionado con sus seguros.
+¡Hola! 👋 Bienvenido a *Joan Seguros*.
+Protegemos lo que más quiere, para que usted viva tranquilo. 🛡️
+Le atendemos 24/7.
 
 ¿En qué le podemos ayudar hoy? Responda con el número de la opción:
 
@@ -16,7 +17,7 @@ Le atendemos 24/7 en todo lo relacionado con sus seguros.
 Puede escribir *0* en cualquier momento para volver a este menú.
 ```
 
-Al pie del menú van los enlaces de Instagram y Facebook.
+El nombre sale de `BUSINESS_NAME` y la frase motivadora de `BUSINESS_TAGLINE` (si está vacía se usa una por defecto). Sin `BUSINESS_NAME` el saludo es genérico. Al pie del menú van los enlaces de Instagram y Facebook.
 
 ## Respuestas por opción
 

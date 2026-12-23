@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ConversationState, type FlowResult, normalize, type Session, step, withSocialLinks } from '../src/index.ts';
+import {
+  ConversationState,
+  DEFAULT_TAGLINE,
+  type FlowResult,
+  menuText,
+  normalize,
+  type Session,
+  step,
+  withSocialLinks,
+} from '../src/index.ts';
 
 function chat(messages: Array<string | { text: string; hasMedia: boolean }>): {
   results: FlowResult[];
@@ -80,4 +89,12 @@ test('normalize strips accents and keycap emoji', () => {
 test('social links are appended only when set', () => {
   assert.equal(withSocialLinks('M', {}), 'M');
   assert.match(withSocialLinks('M', { instagram: 'https://instagram.com/x' }), /Instagram: https/);
+});
+
+test('welcome menu greets by business name with the motivational line', () => {
+  const m = menuText({ businessName: 'Joan Seguros' });
+  assert.match(m, /^¡Hola! 👋 Bienvenido a \*Joan Seguros\*\./);
+  assert.ok(m.includes(DEFAULT_TAGLINE));
+  assert.match(menuText({ businessName: 'X', tagline: 'Siempre con usted.' }), /Siempre con usted\./);
+  assert.match(menuText(), /Gracias por escribirnos/);
 });
