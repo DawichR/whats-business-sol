@@ -4,7 +4,7 @@ _Last updated: 2026-12-23_
 
 ## Current phase
 
-Phase 1 done (skeleton, CI/CD, docs) plus the core menu flow from phase 2. Next: `db` and `cache` packages (phase 3).
+Phases 1–3 done: skeleton, CI/CD, docs, core menu flow, database and cache. Next: the bot app with the Cloud API channel (phase 4).
 
 ## What exists
 
@@ -16,6 +16,13 @@ Phase 1 done (skeleton, CI/CD, docs) plus the core menu flow from phase 2. Next:
 | Conversation flow | `packages/core/src/flow.ts` | `step(session, message)` returns replies, new session and agent notice |
 | Bot texts (Spanish) | `packages/core/src/texts.ts` | Edit `defaultTexts`, or pass `texts` in options |
 | Core tests (11) | `packages/core/test/flow.test.ts` | `pnpm test` |
+| Database (SQLite / Turso) | `packages/db` | `openDatabase({ url })`; see [database-and-cache.md](database-and-cache.md) |
+| Schema migrations | `packages/db/src/migrations.ts` | Applied automatically on open; append new ones |
+| Repositories | `packages/db/src/repositories.ts` | `contacts`, `messages`, `cases`, `webhookLogs`, `policies` |
+| Database tests (13) | `packages/db/test/` | `pnpm test` (in-memory SQLite, fake Turso) |
+| Cache (memory / Upstash) | `packages/cache` | `createCache(...)`, `cacheKeys`, `cacheTtl` |
+| Cache tests (8) | `packages/cache/test/` | `pnpm test` (fake clock, fake Upstash) |
+| Environment template | `.env.example` | Copy to `.env` |
 | CI | `.github/workflows/ci.yml` | Runs on every pull request and push to `main` |
 | CD | `.github/workflows/deploy.yml` | Runs after CI passes on `main`; needs Render hook secrets |
 | Docs checks | `scripts/check-docs-*.sh` | Run by CI; can be run locally with `bash` |
@@ -29,7 +36,7 @@ Phase 1 done (skeleton, CI/CD, docs) plus the core menu flow from phase 2. Next:
 ## Next
 
 1. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
-2. Phase 3: `packages/db` (Drizzle + SQLite/libSQL) and `packages/cache` (memory + Upstash).
+2. Phase 4: `apps/bot` webhook server with the Cloud API channel, using `core`, `db` and `cache`.
 
 ## Open items
 

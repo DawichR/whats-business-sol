@@ -4,7 +4,7 @@
 
 WhatsApp automation for an insurance brokerage: a 24/7 menu bot (quotes, renewals, claims, other questions), handoff to a human agent, policy-expiry reminders, and a Next.js back-office to monitor every request.
 
-> **Status:** phase 1 done — monorepo skeleton, CI/CD and the core menu flow with tests. See [docs/lang/en/status.md](docs/lang/en/status.md).
+> **Status:** phases 1–3 done — monorepo, CI/CD, core menu flow, database and cache, all with tests. See [docs/lang/en/status.md](docs/lang/en/status.md).
 
 ## Documentation
 
@@ -14,6 +14,7 @@ All documentation lives in `docs/lang/<language>/` and exists in **English** and
 | --- | --- | --- |
 | Index | [docs/lang/en/README.md](docs/lang/en/README.md) | [docs/lang/es/README.md](docs/lang/es/README.md) |
 | Current status | [status.md](docs/lang/en/status.md) | [status.md](docs/lang/es/status.md) |
+| Database and cache | [database-and-cache.md](docs/lang/en/database-and-cache.md) | [database-and-cache.md](docs/lang/es/database-and-cache.md) |
 | Workflow, CI/CD | [workflow.md](docs/lang/en/workflow.md) | [workflow.md](docs/lang/es/workflow.md) |
 | Architecture | [architecture.md](docs/lang/en/architecture.md) | [architecture.md](docs/lang/es/architecture.md) |
 | Bot conversation flow | [bot-flow.md](docs/lang/en/bot-flow.md) | [bot-flow.md](docs/lang/es/bot-flow.md) |
@@ -23,7 +24,7 @@ All documentation lives in `docs/lang/<language>/` and exists in **English** and
 
 ## Planned stack
 
-TypeScript monorepo (pnpm workspaces): Fastify bot, Next.js back-office, SQLite/libSQL with Drizzle (local file → Turso), in-memory cache → Upstash Redis, interchangeable WhatsApp channels (official Cloud API and unofficial Baileys). Runs on macOS and Windows with no database install.
+TypeScript monorepo (pnpm workspaces): Fastify bot, Next.js back-office, SQLite (built-in `node:sqlite` locally → Turso over HTTP), in-memory cache → Upstash Redis, interchangeable WhatsApp channels (official Cloud API and unofficial Baileys). Runs on macOS and Windows with no database install.
 
 ## Documentation rule
 

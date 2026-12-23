@@ -15,7 +15,19 @@ importers:
         specifier: ^5.8.0
         version: 5.9.3
 
+  packages/cache:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+
   packages/core:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+
+  packages/db:
     devDependencies:
       '@types/node':
         specifier: ^24.0.0

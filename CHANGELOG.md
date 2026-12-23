@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added (phase 3)
+
+- `packages/db`: SQLite via built-in `node:sqlite` locally and Turso via its HTTP API, selected by `DATABASE_URL`; migrations (contacts, messages, cases, webhook logs, policies) and repositories; 13 tests.
+- `packages/cache`: in-memory cache (TTL + LRU) or Upstash Redis via REST, selected by env; shared keys and TTLs; 8 tests.
+- `.env.example`; docs `database-and-cache.md` (en/es).
+
 ### Changed
 
 - GitHub Actions: `actions/checkout` v7, `actions/setup-node` v7, `pnpm/action-setup` v6.

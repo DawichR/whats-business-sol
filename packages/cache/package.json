@@ -1,0 +1,17 @@
+{
+  "name": "@wbs/cache",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Key-value cache with TTL: in memory locally, Upstash Redis (REST) in the cloud. No runtime dependencies.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}
