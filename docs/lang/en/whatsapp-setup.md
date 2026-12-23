@@ -2,6 +2,15 @@
 
 The free path for development and the client demo. No payment method needed.
 
+## 0. Prerequisites (the business owner does this once)
+
+Meta requires a **business portfolio** to create a WhatsApp app, and Meta Business Suite only opens for a Facebook account that manages a Facebook Page or a professional Instagram account. Free, and no verification needed for the test number.
+
+1. With their personal Facebook account, create the business's **Facebook Page** (or switch the business Instagram to a professional account).
+2. Go to [business.facebook.com/overview](https://business.facebook.com/overview) → **Create account** → business name (for this client: `joanseguross`), their name and a business email. Confirm the email Meta sends.
+3. In the portfolio, **Settings → Users → People → Add**: add the developer's Facebook email with **full control** (admin), so the developer can create and manage the app.
+4. The developer accepts the invitation, then continues with step 1 and picks that portfolio in the **Business** step of the app wizard.
+
 ## 1. Create the Meta app
 
 1. Open the [Meta App Dashboard](https://developers.facebook.com/apps) and click **Create App**.
