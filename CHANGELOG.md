@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- Baileys channel (`packages/channel-baileys`, unofficial WhatsApp Web link for demos with a spare number): QR or pairing-code login, session in `data/baileys-auth/`, auto-reconnect, LID-aware replies, media forwarding to the agent; `WHATSAPP_PROVIDER=baileys`; docs `baileys-setup.md` (en/es).
+
 ### Fixed
 
 - Bot runs Node with `--use-system-ca`, so HTTPS works behind VPNs, proxies and antivirus that inspect TLS; clear error when the database cannot be reached.

@@ -4,7 +4,7 @@ _Last updated: 2026-12-23_
 
 ## Current phase
 
-Phases 1–4 done: skeleton, CI/CD, docs, menu flow, database, cache and the WhatsApp bot with the official Cloud API. Next: test it with your phone, then the back-office (phase 6) or Baileys (phase 5).
+Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the WhatsApp bot with three interchangeable channels (Cloud API, Twilio, Baileys). Next: test it with your phone through Baileys, then the back-office (phase 6).
 
 ## What exists
 
@@ -34,15 +34,17 @@ Phases 1–4 done: skeleton, CI/CD, docs, menu flow, database, cache and the Wha
 | Changelog | `CHANGELOG.md` | Add entries under **Unreleased** |
 | WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md). Runs Node with `--use-system-ca` (works behind TLS-inspecting VPNs/proxies) |
 | Bot configuration | `apps/bot/src/config.ts` | Env variables, validated at start |
-| Bot tests (16) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
+| Bot tests (17) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
 | WhatsApp channels | `packages/channels` | Cloud API and Twilio: channel (send) + webhook adapter (verify, parse); pick with `WHATSAPP_PROVIDER` |
 | Channel tests (11) | `packages/channels/test/` | `pnpm test` (incl. Twilio's published signature example) |
+| Baileys channel (unofficial) | `packages/channel-baileys` | `WHATSAPP_PROVIDER=baileys`, scan the QR; see [baileys-setup.md](baileys-setup.md). Session in `data/baileys-auth/` |
+| Baileys tests (7) | `packages/channel-baileys/test/` | `pnpm test` (message parsing; no socket needed) |
 | Back-office placeholder | `apps/admin` | README only; built in phase 6 |
 
 ## Next
 
 1. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
-2. Test on your phone with the Twilio Sandbox ([twilio-setup.md](twilio-setup.md)). The Meta route waits for the client's business portfolio.
+2. Test on your phone with Baileys and a spare number ([baileys-setup.md](baileys-setup.md)). The Twilio trial sandbox did not register the `join` message; the Meta route waits for the client's business portfolio.
 3. Phase 6: Next.js back-office reading the same database.
 
 ## Open items
