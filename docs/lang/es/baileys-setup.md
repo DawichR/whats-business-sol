@@ -55,4 +55,5 @@ La sesión queda guardada en `data/baileys-auth/` (ignorada por git). Los siguie
 | `baileys_logged_out` | Se desvinculó el dispositivo desde el teléfono. Borra `data/baileys-auth/` y arranca de nuevo para otro QR. |
 | `baileys_reconnecting` se repite | Revisa la conexión; una VPN o proxy puede bloquear el WebSocket de WhatsApp. |
 | El QR vence antes de escanearlo | Cada pocos segundos sale uno nuevo; escanea el último. |
+| El QR se quita y sale otro | Es normal cada ~20 s; escanea el último. Si el log muestra un reinicio, estás en `dev:bot`: usa `pnpm start:bot`. |
 | No pasa nada al escribir | Asegúrate de escribir **desde otro número** al número del bot. |
