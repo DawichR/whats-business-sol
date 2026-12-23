@@ -1,13 +1,17 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
-import { parseCloudWebhook, verifyCloudSignature } from '@wbs/channels';
+import type { WebhookAdapter, WebhookRequest } from '@wbs/channels';
 import type { Repositories } from '@wbs/db';
 import type { Bot } from './bot.ts';
 
 export interface ServerDeps {
   bot: Bot;
   repos: Repositories;
-  verifyToken: string;
-  appSecret?: string | undefined;
+  /** How to read and authenticate the provider's webhook. */
+  webhook: WebhookAdapter;
+  /** Meta's GET verification token (Cloud API only). */
+  verifyToken?: string | undefined;
+  /** Public base URL (e.g. https://abc.trycloudflare.com) when a proxy hides it; used for Twilio signatures. */
+  publicUrl?: string | undefined;
   /** Shown on /health. */
   info?: Record<string, string>;
   log?: (event: string, data?: Record<string, unknown>) => void;
@@ -34,18 +38,20 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
 /**
  * HTTP endpoints:
  * - GET  /health   → status JSON
- * - GET  /webhook  → Meta verification handshake
+ * - GET  /webhook  → Meta verification handshake (Cloud API)
  * - POST /webhook  → incoming messages (answered 200 at once, processed right after)
  */
 export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<void> } {
   const log = deps.log ?? (() => undefined);
   const pending = new Set<Promise<void>>();
 
-  async function processWebhook(raw: Buffer, started: number): Promise<void> {
+  const channelName = deps.webhook.name;
+
+  async function processWebhook(req: WebhookRequest, started: number): Promise<void> {
     let summary = '';
     let error: string | null = null;
     try {
-      const messages = parseCloudWebhook(JSON.parse(raw.toString('utf8')));
+      const messages = deps.webhook.parse(req);
       summary = `${messages.length} message(s)`;
       for (const m of messages) {
         try {
@@ -61,7 +67,7 @@ export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<vo
     }
     await deps.repos.webhookLogs
       .add({
-        channel: 'cloud-api',
+        channel: channelName,
         statusCode: error ? 500 : 200,
         durationMs: Date.now() - started,
         summary: summary || null,
@@ -85,6 +91,7 @@ export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<vo
 
     if (req.method === 'GET') {
       const ok =
+        Boolean(deps.verifyToken) &&
         url.searchParams.get('hub.mode') === 'subscribe' &&
         url.searchParams.get('hub.verify_token') === deps.verifyToken;
       log(ok ? 'webhook_verified' : 'webhook_verify_rejected');
@@ -100,18 +107,20 @@ export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<vo
       } catch {
         return json(413, { error: 'body too large' });
       }
-      if (deps.appSecret) {
-        const sig = req.headers['x-hub-signature-256'];
-        if (!verifyCloudSignature(raw, Array.isArray(sig) ? sig[0] : sig, deps.appSecret)) {
-          log('bad_signature');
-          await deps.repos.webhookLogs
-            .add({ channel: 'cloud-api', statusCode: 401, durationMs: 0, summary: null, error: 'bad signature' })
-            .catch(() => undefined);
-          return json(401, { error: 'bad signature' });
-        }
+      const proto = String(req.headers['x-forwarded-proto'] ?? 'http').split(',')[0];
+      const base = deps.publicUrl?.replace(/\/$/, '') ?? `${proto}://${req.headers.host ?? 'localhost'}`;
+      const hook: WebhookRequest = { rawBody: raw, headers: req.headers, url: `${base}${req.url ?? '/webhook'}` };
+      if (!deps.webhook.verify(hook)) {
+        log('bad_signature', { channel: channelName });
+        await deps.repos.webhookLogs
+          .add({ channel: channelName, statusCode: 401, durationMs: 0, summary: null, error: 'bad signature' })
+          .catch(() => undefined);
+        return json(401, { error: 'bad signature' });
       }
-      json(200, { received: true }); // Meta retries when the answer is slow
-      const job = processWebhook(raw, started).finally(() => pending.delete(job));
+      // Answer at once: providers retry when the answer is slow.
+      res.writeHead(200, { 'Content-Type': deps.webhook.ack.contentType });
+      res.end(deps.webhook.ack.body);
+      const job = processWebhook(hook, started).finally(() => pending.delete(job));
       pending.add(job);
       return;
     }

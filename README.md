@@ -19,6 +19,7 @@ All documentation lives in `docs/lang/<language>/` and exists in **English** and
 | Workflow, CI/CD | [workflow.md](docs/lang/en/workflow.md) | [workflow.md](docs/lang/es/workflow.md) |
 | Architecture | [architecture.md](docs/lang/en/architecture.md) | [architecture.md](docs/lang/es/architecture.md) |
 | Bot conversation flow | [bot-flow.md](docs/lang/en/bot-flow.md) | [bot-flow.md](docs/lang/es/bot-flow.md) |
+| Quick test with the Twilio Sandbox | [twilio-setup.md](docs/lang/en/twilio-setup.md) | [twilio-setup.md](docs/lang/es/twilio-setup.md) |
 | WhatsApp setup (Meta app, test number, webhook) | [whatsapp-setup.md](docs/lang/en/whatsapp-setup.md) | [whatsapp-setup.md](docs/lang/es/whatsapp-setup.md) |
 | Free options (APIs and hosting) | [free-options.md](docs/lang/en/free-options.md) | [free-options.md](docs/lang/es/free-options.md) |
 | References | [references.md](docs/lang/en/references.md) | [references.md](docs/lang/es/references.md) |

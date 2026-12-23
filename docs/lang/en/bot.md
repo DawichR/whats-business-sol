@@ -1,6 +1,6 @@
 # Bot (`apps/bot`)
 
-The bot is a small HTTP server that receives WhatsApp messages from Meta, runs the menu flow, replies, stores everything in the database and hands cases to the agent. Node's built-in `http` module; no framework.
+The bot is a small HTTP server that receives WhatsApp messages from Meta (Cloud API) or Twilio, chosen with `WHATSAPP_PROVIDER`, runs the menu flow, replies, stores everything in the database and hands cases to the agent. Node's built-in `http` module; no framework.
 
 ## Run it locally
 
@@ -22,16 +22,21 @@ Use `https://<tunnel>/webhook` as the Callback URL in Meta ([whatsapp-setup.md](
 | Method and path | What it does |
 | --- | --- |
 | `GET /health` | `{ ok, db, cache, channel }` |
-| `GET /webhook` | Meta's verification: echoes `hub.challenge` when `hub.verify_token` matches |
+| `GET /webhook` | Cloud API only. Meta's verification: echoes `hub.challenge` when `hub.verify_token` matches |
 | `POST /webhook` | Incoming messages. Answers 200 at once, then processes. Every request is written to `webhook_logs` |
 
 ## Environment variables
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `WHATSAPP_TOKEN` | Yes | Temporary token (24 h) from API Setup, or a permanent system-user token |
-| `WHATSAPP_PHONE_NUMBER_ID` | Yes | API Setup → Phone number ID |
-| `WHATSAPP_VERIFY_TOKEN` | Yes | Any secret you choose; the same value goes in Meta's webhook form |
+| `WHATSAPP_PROVIDER` | No | `cloud-api` (default) or `twilio` ([twilio-setup.md](twilio-setup.md)) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Yes for Twilio | Twilio Console → Account Info |
+| `TWILIO_WHATSAPP_FROM` | No | Default `whatsapp:+14155238886` (sandbox) |
+| `TWILIO_VALIDATE_SIGNATURE` | No | Default `true`. `false` only for local debugging |
+| `PUBLIC_URL` | No | Public base URL behind a tunnel, for Twilio signatures |
+| `WHATSAPP_TOKEN` | Yes for Cloud API | Temporary token (24 h) from API Setup, or a permanent system-user token |
+| `WHATSAPP_PHONE_NUMBER_ID` | Yes for Cloud API | API Setup → Phone number ID |
+| `WHATSAPP_VERIFY_TOKEN` | Yes for Cloud API | Any secret you choose; the same value goes in Meta's webhook form |
 | `WHATSAPP_APP_SECRET` | In production | App settings → Basic → App secret. Enables the `X-Hub-Signature-256` check |
 | `GRAPH_API_VERSION` | No | Default `v24.0` |
 | `AGENT_PHONE` | No | Agent's WhatsApp, digits only. Receives new cases and can reply with commands |
