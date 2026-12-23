@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Docs
+
+- WhatsApp setup: prerequisites (Facebook Page, business portfolio `joanseguross`, adding the developer as admin).
+
 ### Added (phase 4)
 
 - `apps/bot`: WhatsApp webhook server on Node's `http` (health, Meta verification, signed POST), menu flow with session in cache, history and cases in the database, agent notifications with forwarded media, agent commands `/r` and `/menu`, webhook logs; env validation; 13 tests.
