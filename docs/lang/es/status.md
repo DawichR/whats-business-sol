@@ -32,7 +32,7 @@ Fases 1 a 4 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Reglas para contribuir | `CLAUDE.md` | Leer antes de cambiar código |
 | Guía de workflow | `docs/lang/es/workflow.md` | Instalación, flujo diario, CI/CD, proteger `main` |
 | Changelog | `CHANGELOG.md` | Agregar entradas bajo **Unreleased** |
-| Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md) |
+| Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md). Corre Node con `--use-system-ca` (funciona detrás de VPN/proxy que inspeccionan TLS) |
 | Configuración del bot | `apps/bot/src/config.ts` | Variables de entorno, validadas al arrancar |
 | Pruebas del bot (16) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
 | Canales de WhatsApp | `packages/channels` | Cloud API y Twilio: canal (enviar) + adaptador de webhook (verificar, leer); se elige con `WHATSAPP_PROVIDER` |
