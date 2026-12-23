@@ -24,8 +24,10 @@ Baileys links the bot to a WhatsApp number the same way WhatsApp Web does: you s
 2. Start the bot:
 
    ```bash
-   pnpm dev:bot
+   pnpm start:bot
    ```
+
+   Use `start:bot`, not `dev:bot`, while linking: watch mode restarts on file changes and each restart drops the session and prints a new QR.
 
 3. Link the bot number, on the phone that has the **bot number**:
    - **QR:** WhatsApp → Settings → Linked devices → Link a device, and scan the QR printed in the terminal.

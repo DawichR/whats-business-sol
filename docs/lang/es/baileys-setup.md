@@ -24,8 +24,10 @@ Baileys conecta el bot a un número de WhatsApp igual que WhatsApp Web: escaneas
 2. Arranca el bot:
 
    ```bash
-   pnpm dev:bot
+   pnpm start:bot
    ```
+
+   Usa `start:bot`, no `dev:bot`, mientras vinculas: el modo watch se reinicia con cambios de archivos y cada reinicio corta la sesión y saca un QR nuevo.
 
 3. Vincula el número del bot, desde el teléfono que tiene el **número del bot**:
    - **QR:** WhatsApp → Ajustes → Dispositivos vinculados → Vincular un dispositivo, y escanea el QR que sale en la terminal.
