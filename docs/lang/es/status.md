@@ -10,7 +10,7 @@ Fase 1 terminada (esqueleto, CI/CD, docs) más el flujo del menú de la fase 2. 
 
 | Elemento | Dónde | Cómo usarlo |
 | --- | --- | --- |
-| Monorepo (pnpm workspaces) | `package.json`, `pnpm-workspace.yaml` | `pnpm install` y luego `pnpm check` |
+| Monorepo (pnpm workspaces) | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | `pnpm install` y luego `pnpm check` |
 | Configuración de TypeScript compartida | `tsconfig.base.json` | Cada paquete la extiende |
 | Lint y formato (Biome) | `biome.json` | `pnpm lint`, `pnpm format` |
 | Flujo de conversación | `packages/core/src/flow.ts` | `step(session, message)` devuelve respuestas, nueva sesión y aviso al agente |
@@ -28,9 +28,8 @@ Fase 1 terminada (esqueleto, CI/CD, docs) más el flujo del menú de la fase 2. 
 
 ## Siguiente
 
-1. Hacer commit de `pnpm-lock.yaml` después del primer `pnpm install` en local.
-2. Proteger `main` (ver [workflow.md](workflow.md#proteger-main-recomendado-gratis)).
-3. Fase 3: `packages/db` (Drizzle + SQLite/libSQL) y `packages/cache` (memoria + Upstash).
+1. Proteger `main` (ver [workflow.md](workflow.md#proteger-main-recomendado-gratis)).
+2. Fase 3: `packages/db` (Drizzle + SQLite/libSQL) y `packages/cache` (memoria + Upstash).
 
 ## Pendientes
 

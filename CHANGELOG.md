@@ -6,6 +6,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- `pnpm-lock.yaml`: CI now installs with `--frozen-lockfile` and caches pnpm downloads.
 - Phase 1: pnpm monorepo skeleton (`apps/`, `packages/`), shared TypeScript config, Biome lint.
 - `packages/core`: menu conversation flow (quotes, renewals, claims, questions, agent handoff, inactivity reset) with 11 tests.
 - CI (`.github/workflows/ci.yml`): lint, type check, tests and build on Ubuntu and Windows for every pull request; macOS as a non-blocking job on `main`, weekly and on demand (free macOS runners are often unavailable); docs parity and status-updated checks.
