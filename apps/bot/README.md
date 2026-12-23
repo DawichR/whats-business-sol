@@ -1,5 +1,9 @@
 # apps/bot
 
-Webhook server (Fastify). Receives WhatsApp messages, runs `@wbs/core`, sends replies through a channel adapter, and runs daily expiry reminders.
+Webhook server (Node's built-in `http`). Receives WhatsApp messages, runs `@wbs/core`, replies through `@wbs/channels`, stores everything with `@wbs/db` and `@wbs/cache`, and hands cases to the agent.
 
-Planned for phase 4. See [docs/lang/en/architecture.md](../../docs/lang/en/architecture.md).
+```bash
+pnpm dev:bot
+```
+
+See [docs/lang/en/bot.md](../../docs/lang/en/bot.md).

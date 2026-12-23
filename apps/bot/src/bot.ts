@@ -1,0 +1,124 @@
+import { type Cache, cacheKeys, cacheTtl } from '@wbs/cache';
+import type { Channel, InboundMessage, MediaKind } from '@wbs/channels';
+import { defaultTexts, type Session, step, withSocialLinks } from '@wbs/core';
+import type { Repositories } from '@wbs/db';
+
+export interface BotDeps {
+  channel: Channel;
+  repos: Repositories;
+  cache: Cache;
+  agentPhone?: string | undefined;
+  instagramUrl?: string | undefined;
+  facebookUrl?: string | undefined;
+  sessionResetHours?: number;
+  log?: (event: string, data?: Record<string, unknown>) => void;
+}
+
+export interface HandleResult {
+  /** false when the message was a duplicate (Meta retry) and was skipped. */
+  processed: boolean;
+  replies: number;
+  caseId?: number;
+}
+
+const FORWARDABLE = new Set<string>(['image', 'document', 'audio', 'video']);
+
+/** The bot's behaviour for one incoming message. Pure orchestration over the injected ports. */
+export function createBot(deps: BotDeps) {
+  const log = deps.log ?? (() => undefined);
+  const texts = {
+    ...defaultTexts,
+    menu: withSocialLinks(defaultTexts.menu, {
+      ...(deps.instagramUrl ? { instagram: deps.instagramUrl } : {}),
+      ...(deps.facebookUrl ? { facebook: deps.facebookUrl } : {}),
+    }),
+  };
+
+  async function send(to: string, body: string): Promise<void> {
+    const r = await deps.channel.sendText(to, body);
+    await deps.repos.messages.add({ phone: to, direction: 'out', body, waMessageId: r.id });
+  }
+
+  /** Commands the agent sends to the bot number: /r <phone> <text>, /menu <phone>. */
+  async function agentCommand(text: string): Promise<number> {
+    const agent = deps.agentPhone ?? '';
+    const reply = text.match(/^\/r\s+\+?(\d+)\s+([\s\S]+)$/i);
+    if (reply?.[1] && reply[2]) {
+      await deps.repos.contacts.touch(reply[1]);
+      await send(reply[1], reply[2].trim());
+      await deps.channel.sendText(agent, `✅ Enviado a +${reply[1]}`);
+      return 2;
+    }
+    const menu = text.match(/^\/menu\s+\+?(\d+)$/i);
+    if (menu?.[1]) {
+      await deps.cache.delete(cacheKeys.session(menu[1]));
+      await deps.channel.sendText(agent, `✅ +${menu[1]} verá el menú en su próximo mensaje`);
+      return 1;
+    }
+    await deps.channel.sendText(
+      agent,
+      'Comandos:\n/r 18095551234 texto → responde al cliente\n/menu 18095551234 → lo devuelve al menú',
+    );
+    return 1;
+  }
+
+  async function handle(msg: InboundMessage): Promise<HandleResult> {
+    if (!(await deps.cache.setIfAbsent(cacheKeys.processedMessage(msg.id), 1, cacheTtl.processedMessage))) {
+      log('duplicate', { id: msg.id });
+      return { processed: false, replies: 0 };
+    }
+    void deps.channel.markRead(msg.id);
+
+    await deps.repos.contacts.touch(msg.from, msg.name);
+    await deps.repos.messages.add({
+      phone: msg.from,
+      direction: 'in',
+      kind: msg.type,
+      body: msg.text || null,
+      waMessageId: msg.id,
+    });
+
+    if (deps.agentPhone && msg.from === deps.agentPhone && msg.text.startsWith('/')) {
+      return { processed: true, replies: await agentCommand(msg.text.trim()) };
+    }
+
+    const sessionKey = cacheKeys.session(msg.from);
+    const previous = await deps.cache.get<Session>(sessionKey);
+    const result = step(
+      previous,
+      { text: msg.text, hasMedia: msg.hasMedia, now: msg.timestamp },
+      { resetAfterHours: deps.sessionResetHours ?? 12, texts },
+    );
+    await deps.cache.set(sessionKey, result.session, cacheTtl.session);
+
+    for (const body of result.replies) await send(msg.from, body);
+
+    let caseId: number | undefined;
+    const notice = result.agentNotice;
+    if (notice) {
+      const reason = notice.reason ?? 'Consulta';
+      if (!notice.followUp) caseId = (await deps.repos.cases.open(msg.from, reason)).id;
+      if (deps.agentPhone && deps.agentPhone !== msg.from) {
+        const who = `${msg.name ?? 'Cliente'} (+${msg.from})`;
+        const what = msg.hasMedia ? `[${msg.type}]${msg.text ? ` ${msg.text}` : ''}` : msg.text;
+        const head = notice.followUp ? `💬 Seguimiento: *${reason}*` : `🔔 Nuevo caso #${caseId}: *${reason}*`;
+        await deps.channel.sendText(
+          deps.agentPhone,
+          `${head}\nCliente: ${who}\nMensaje: ${what}\n\nResponder: /r ${msg.from} ...`,
+        );
+        if (msg.mediaId && FORWARDABLE.has(msg.type)) {
+          await deps.channel
+            .sendMedia(deps.agentPhone, msg.type as MediaKind, msg.mediaId, `De ${who}`)
+            .catch((err: Error) => log('forward_media_failed', { error: err.message }));
+        }
+      }
+    }
+
+    log('handled', { from: msg.from, state: result.session.state, replies: result.replies.length });
+    return { processed: true, replies: result.replies.length, ...(caseId ? { caseId } : {}) };
+  }
+
+  return { handle };
+}
+
+export type Bot = ReturnType<typeof createBot>;

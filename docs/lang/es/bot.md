@@ -1,0 +1,68 @@
+# Bot (`apps/bot`)
+
+El bot es un servidor HTTP pequeño que recibe los mensajes de WhatsApp desde Meta, ejecuta el flujo del menú, responde, guarda todo en la base de datos y le pasa los casos al agente. Usa el módulo `http` que trae Node; sin framework.
+
+## Correrlo en local
+
+```bash
+cp .env.example .env     # la primera vez; completa los datos de WhatsApp y el token de Turso
+pnpm dev:bot             # se reinicia con cada cambio
+```
+
+Después exponlo para que Meta lo alcance, en otra terminal:
+
+```bash
+cloudflared tunnel --url http://localhost:3000   # o: ngrok http 3000
+```
+
+Usa `https://<tunel>/webhook` como Callback URL en Meta ([whatsapp-setup.md](whatsapp-setup.md#5-webhook-de-nuestro-bot)).
+
+## Endpoints
+
+| Método y ruta | Qué hace |
+| --- | --- |
+| `GET /health` | `{ ok, db, cache, channel }` |
+| `GET /webhook` | Verificación de Meta: devuelve `hub.challenge` si `hub.verify_token` coincide |
+| `POST /webhook` | Mensajes entrantes. Responde 200 al instante y luego procesa. Cada request queda en `webhook_logs` |
+
+## Variables de entorno
+
+| Variable | Obligatoria | Notas |
+| --- | --- | --- |
+| `WHATSAPP_TOKEN` | Sí | Token temporal (24 h) de API Setup, o uno permanente de usuario del sistema |
+| `WHATSAPP_PHONE_NUMBER_ID` | Sí | API Setup → Phone number ID |
+| `WHATSAPP_VERIFY_TOKEN` | Sí | Un secreto que tú eliges; el mismo valor va en el formulario del webhook de Meta |
+| `WHATSAPP_APP_SECRET` | En producción | App settings → Basic → App secret. Activa la validación de `X-Hub-Signature-256` |
+| `GRAPH_API_VERSION` | No | Por defecto `v24.0` |
+| `AGENT_PHONE` | No | WhatsApp del agente, solo dígitos. Recibe los casos nuevos y puede responder con comandos |
+| `INSTAGRAM_URL`, `FACEBOOK_URL` | No | Se muestran debajo del menú |
+| `SESSION_RESET_HOURS` | No | Por defecto 12 |
+| `PORT` | No | Por defecto 3000 |
+| `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Sí para Turso | Ver [database-and-cache.md](database-and-cache.md) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | No | Vacías = caché en memoria |
+
+El bot carga el `.env` de la raíz del repo si existe. Si falta algo o está mal, no arranca y muestra la lista completa.
+
+## Qué pasa con cada mensaje
+
+1. Revisa si es duplicado por el id del mensaje de WhatsApp (Meta reintenta), 24 h en caché.
+2. Lo marca como leído, crea o actualiza el contacto y guarda el mensaje entrante.
+3. Carga el estado de la conversación del caché, ejecuta el flujo del menú (`@wbs/core`) y guarda el nuevo estado (12 h).
+4. Envía las respuestas y las guarda.
+5. Cuando el cliente termina de mandar sus datos, abre un caso (tabla `cases`) y avisa al agente, reenviándole fotos y documentos. Los mensajes siguientes de ese cliente le llegan al agente como seguimiento.
+
+## Comandos del agente
+
+El agente le escribe al número del bot desde el WhatsApp de `AGENT_PHONE`:
+
+| Comando | Efecto |
+| --- | --- |
+| `/r 18095551234 texto` | Le envía `texto` a ese cliente (queda en su historial) |
+| `/menu 18095551234` | Ese cliente vuelve a ver el menú en su próximo mensaje |
+| cualquier otro `/…` | Muestra la ayuda |
+
+WhatsApp solo deja que el bot le escriba a alguien que le escribió en las últimas 24 horas. El agente debe mandarle cualquier mensaje al número del bot una vez al día (por ejemplo "hola") para seguir recibiendo los avisos de casos.
+
+## Pruebas
+
+`pnpm test` cubre el flujo con un canal simulado, SQLite y caché en memoria, y el servidor HTTP real en un puerto aleatorio (verificación, firma, JSON inválido, logs).

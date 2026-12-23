@@ -13,20 +13,20 @@ A TypeScript monorepo with two apps (bot and back-office) and one package per re
 ```text
 whats-business-sol/
   apps/
-    bot/        Webhook server (Fastify): receives messages, runs the flow, daily reminders
+    bot/        Webhook server (Node http): receives messages, runs the flow, hands cases to the agent
     admin/      Back-office (Next.js): dashboard, conversations, cases, logs, policies, Baileys QR
   packages/
     core/       Domain: menu, states, cases. No external dependencies, fully tested
     channels/   WhatsApp adapters: cloud-api (official) and baileys (unofficial)
     db/         Schema, migrations and repositories (node:sqlite locally, Turso over HTTP)
     cache/      In-memory cache (local) or Redis (Upstash, cloud)
-    config/     Environment variables validated at startup
-    logger/     Structured logs (pino)
   docs/lang/en, docs/lang/es   Bilingual documentation
   .github/workflows/           ci.yml and deploy.yml
   WORKFLOW.md   How to work in the repo
   CHANGELOG.md  What changed in each version
 ```
+
+Configuration is validated at startup inside each app (`apps/bot/src/config.ts`) and logs are JSON lines on stdout; separate `config` and `logger` packages will be extracted only if a second app needs them.
 
 ## Stack per environment
 

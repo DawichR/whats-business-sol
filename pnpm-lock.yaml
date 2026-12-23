@@ -15,7 +15,32 @@ importers:
         specifier: ^5.8.0
         version: 5.9.3
 
+  apps/bot:
+    dependencies:
+      '@wbs/cache':
+        specifier: workspace:*
+        version: link:../../packages/cache
+      '@wbs/channels':
+        specifier: workspace:*
+        version: link:../../packages/channels
+      '@wbs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@wbs/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+
   packages/cache:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+
+  packages/channels:
     devDependencies:
       '@types/node':
         specifier: ^24.0.0

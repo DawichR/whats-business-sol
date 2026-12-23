@@ -3,6 +3,7 @@
 | Documento | Qué cubre |
 | --- | --- |
 | [status.md](status.md) | Qué existe hoy, dónde está y cómo usarlo. Se actualiza en cada cambio. |
+| [bot.md](bot.md) | Correr el bot, endpoints, variables de entorno, comandos del agente. |
 | [database-and-cache.md](database-and-cache.md) | Configuración, tablas, repositorios y claves del caché. |
 | [workflow.md](workflow.md) | Instalación en macOS/Windows, GitHub flow, CI/CD, proteger `main`. |
 | [architecture.md](architecture.md) | Estructura del monorepo, puertos y adaptadores, tecnología por entorno, caché, back-office, CI y fases. |

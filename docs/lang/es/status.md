@@ -4,7 +4,7 @@ _Última actualización: 2026-12-23_
 
 ## Fase actual
 
-Fases 1 a 3 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos y caché. Siguiente: la app del bot con el canal Cloud API (fase 4).
+Fases 1 a 4 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, caché y el bot de WhatsApp con la Cloud API oficial. Siguiente: probarlo con tu teléfono, luego el back-office (fase 6) o Baileys (fase 5).
 
 ## Qué existe
 
@@ -32,12 +32,18 @@ Fases 1 a 3 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos y
 | Reglas para contribuir | `CLAUDE.md` | Leer antes de cambiar código |
 | Guía de workflow | `docs/lang/es/workflow.md` | Instalación, flujo diario, CI/CD, proteger `main` |
 | Changelog | `CHANGELOG.md` | Agregar entradas bajo **Unreleased** |
-| Apps pendientes | `apps/bot`, `apps/admin` | Solo README; se construyen en las fases 4 y 6 |
+| Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md) |
+| Configuración del bot | `apps/bot/src/config.ts` | Variables de entorno, validadas al arrancar |
+| Pruebas del bot (13) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
+| Canal Cloud API | `packages/channels` | `createCloudApiChannel`, `parseCloudWebhook`, `verifyCloudSignature` |
+| Pruebas del canal (4) | `packages/channels/test/` | `pnpm test` |
+| Back-office pendiente | `apps/admin` | Solo README; se construye en la fase 6 |
 
 ## Siguiente
 
 1. Proteger `main` (ver [workflow.md](workflow.md#proteger-main-recomendado-gratis)).
-2. Fase 4: servidor del webhook en `apps/bot` con el canal Cloud API, usando `core`, `db` y `cache`.
+2. Completar `.env` (número de prueba de WhatsApp + token de Turso), correr `pnpm dev:bot` con un túnel y escribir "hola" desde tu teléfono.
+3. Fase 6: back-office en Next.js leyendo la misma base.
 
 ## Pendientes
 

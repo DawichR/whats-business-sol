@@ -10,6 +10,8 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "format:check": "biome format .",
+    "dev:bot": "pnpm --filter @wbs/bot dev",
+    "start:bot": "pnpm --filter @wbs/bot start",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
