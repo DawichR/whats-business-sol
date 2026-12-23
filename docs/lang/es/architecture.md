@@ -18,7 +18,7 @@ whats-business-sol/
   packages/
     core/       Dominio: menú, estados, casos. Sin dependencias externas, totalmente probado
     channels/   Adaptadores de WhatsApp: cloud-api (oficial) y baileys (no oficial)
-    db/         Esquema, migraciones y repositorios (Drizzle + SQLite/libSQL)
+    db/         Esquema, migraciones y repositorios (node:sqlite en local, Turso por HTTP)
     cache/      Caché en memoria (local) o Redis (Upstash, en la nube)
     config/     Variables de entorno validadas al arrancar
     logger/     Logs estructurados (pino)
@@ -39,7 +39,7 @@ whats-business-sol/
 | URL pública para Meta | Cloudflare Tunnel o ngrok | La URL de Render |
 | Canal WhatsApp | Cloud API o Baileys | Cloud API (Baileys necesita conexión siempre activa) |
 
-La base de datos usa el mismo driver en los dos lados: un archivo SQLite en local y Turso (SQLite alojado) en la nube; solo cambia la URL de conexión.
+La base de datos habla SQLite en los dos lados: un archivo local con el módulo `node:sqlite` que trae Node, y Turso (SQLite alojado) por su API HTTP; solo cambia la URL de conexión. Sin ORM ni módulos nativos, así que no hay nada que compilar en macOS ni Windows. Detalles: [database-and-cache.md](database-and-cache.md).
 
 ## Qué guarda el caché
 

@@ -3,6 +3,7 @@
 | Document | What it covers |
 | --- | --- |
 | [status.md](status.md) | What exists today, where it is, how to use it. Updated on every change. |
+| [database-and-cache.md](database-and-cache.md) | Configuration, tables, repositories and cache keys. |
 | [workflow.md](workflow.md) | Setup on macOS/Windows, GitHub flow, CI/CD, protecting `main`. |
 | [architecture.md](architecture.md) | Monorepo layout, ports and adapters, stack per environment, cache, back-office, CI, phases. |
 | [bot-flow.md](bot-flow.md) | The conversation menu and replies the bot sends. |

@@ -18,7 +18,7 @@ whats-business-sol/
   packages/
     core/       Domain: menu, states, cases. No external dependencies, fully tested
     channels/   WhatsApp adapters: cloud-api (official) and baileys (unofficial)
-    db/         Schema, migrations and repositories (Drizzle + SQLite/libSQL)
+    db/         Schema, migrations and repositories (node:sqlite locally, Turso over HTTP)
     cache/      In-memory cache (local) or Redis (Upstash, cloud)
     config/     Environment variables validated at startup
     logger/     Structured logs (pino)
@@ -39,7 +39,7 @@ whats-business-sol/
 | Public URL for Meta | Cloudflare Tunnel or ngrok | The Render URL |
 | WhatsApp channel | Cloud API or Baileys | Cloud API (Baileys needs an always-on connection) |
 
-The database uses the same driver in both places: a local SQLite file and Turso (hosted SQLite) in the cloud; only the connection URL changes.
+The database speaks SQLite in both places: a local file through Node's built-in `node:sqlite`, and Turso (hosted SQLite) through its HTTP API; only the connection URL changes. No ORM and no native modules, so nothing to compile on macOS or Windows. Details: [database-and-cache.md](database-and-cache.md).
 
 ## What the cache holds
 
