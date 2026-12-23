@@ -5,12 +5,17 @@ Customer-facing texts are in Spanish (the client's market is the Dominican Repub
 ## Main menu
 
 ```text
-Hola, atendemos 24/7.
-Escriba el número de la opción que desea:
-1 - Cotizar vehículo o salud      (Quote vehicle or health)
-2 - Renovar                       (Renew)
-3 - Asistencia con reclamo        (Claim assistance)
-4 - Otras consultas               (Other questions)
+¡Hola! 👋 Gracias por escribirnos.                                  (Hi! Thanks for writing to us.)
+Le atendemos 24/7 en todo lo relacionado con sus seguros.           (We're here 24/7 for your insurance.)
+
+¿En qué le podemos ayudar hoy? Responda con el número de la opción: (How can we help? Reply with the number.)
+
+1️⃣ Cotizar seguro de vehículo o salud        (Quote vehicle or health insurance)
+2️⃣ Renovar su póliza                         (Renew your policy)
+3️⃣ Reportar o dar seguimiento a un reclamo   (Report or follow up a claim)
+4️⃣ Otras consultas                           (Other questions)
+
+Puede escribir *0* en cualquier momento para volver a este menú.   (Type 0 anytime to come back here.)
 ```
 
 Instagram and Facebook links are shown under the menu.

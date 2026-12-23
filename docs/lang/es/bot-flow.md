@@ -3,12 +3,17 @@
 ## Menú inicial
 
 ```text
-Hola, atendemos 24/7.
-Escriba el número de la opción que desea:
-1 - Cotizar vehículo o salud
-2 - Renovar
-3 - Asistencia con reclamo
-4 - Otras consultas
+¡Hola! 👋 Gracias por escribirnos.
+Le atendemos 24/7 en todo lo relacionado con sus seguros.
+
+¿En qué le podemos ayudar hoy? Responda con el número de la opción:
+
+1️⃣ Cotizar seguro de vehículo o salud
+2️⃣ Renovar su póliza
+3️⃣ Reportar o dar seguimiento a un reclamo
+4️⃣ Otras consultas
+
+Puede escribir *0* en cualquier momento para volver a este menú.
 ```
 
 Al pie del menú van los enlaces de Instagram y Facebook.

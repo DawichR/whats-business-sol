@@ -14,7 +14,7 @@ Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the Wh
 | Shared TypeScript config | `tsconfig.base.json` | Each package extends it |
 | Lint and format (Biome) | `biome.json` | `pnpm lint`, `pnpm format` |
 | Conversation flow | `packages/core/src/flow.ts` | `step(session, message)` returns replies, new session and agent notice |
-| Bot texts (Spanish) | `packages/core/src/texts.ts` | Edit `defaultTexts`, or pass `texts` in options |
+| Bot texts (Spanish) | `packages/core/src/texts.ts` | Edit `defaultTexts`, or pass `texts` in options. Welcome menu: greeting, numbered options with emoji, "0" hint |
 | Core tests (11) | `packages/core/test/flow.test.ts` | `pnpm test` |
 | Database (SQLite / Turso) | `packages/db` | `openDatabase({ url })`; see [database-and-cache.md](database-and-cache.md) |
 | Schema migrations | `packages/db/src/migrations.ts` | Applied automatically on open; append new ones |
