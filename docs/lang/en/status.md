@@ -10,7 +10,7 @@ Phase 1 done (skeleton, CI/CD, docs) plus the core menu flow from phase 2. Next:
 
 | Item | Where | How to use |
 | --- | --- | --- |
-| Monorepo (pnpm workspaces) | `package.json`, `pnpm-workspace.yaml` | `pnpm install`, then `pnpm check` |
+| Monorepo (pnpm workspaces) | `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` | `pnpm install`, then `pnpm check` |
 | Shared TypeScript config | `tsconfig.base.json` | Each package extends it |
 | Lint and format (Biome) | `biome.json` | `pnpm lint`, `pnpm format` |
 | Conversation flow | `packages/core/src/flow.ts` | `step(session, message)` returns replies, new session and agent notice |
@@ -28,9 +28,8 @@ Phase 1 done (skeleton, CI/CD, docs) plus the core menu flow from phase 2. Next:
 
 ## Next
 
-1. Commit `pnpm-lock.yaml` after the first local `pnpm install`.
-2. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
-3. Phase 3: `packages/db` (Drizzle + SQLite/libSQL) and `packages/cache` (memory + Upstash).
+1. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
+2. Phase 3: `packages/db` (Drizzle + SQLite/libSQL) and `packages/cache` (memory + Upstash).
 
 ## Open items
 
