@@ -34,7 +34,7 @@ whats-business-sol/
 | --- | --- | --- |
 | Bot | `pnpm dev` | Render, servicio web gratis |
 | Back-office | `pnpm dev` | Render, segundo servicio web gratis |
-| Base de datos | Archivo SQLite, sin instalar nada | Turso, plan gratis |
+| Base de datos | Turso (`whats-business-sol`), o un archivo SQLite sin conexión | Turso, plan gratis (la misma base) |
 | Caché | En memoria | Upstash Redis, plan gratis |
 | URL pública para Meta | Cloudflare Tunnel o ngrok | La URL de Render |
 | Canal WhatsApp | Cloud API o Baileys | Cloud API (Baileys necesita conexión siempre activa) |

@@ -22,7 +22,8 @@ Phases 1–3 done: skeleton, CI/CD, docs, core menu flow, database and cache. Ne
 | Database tests (13) | `packages/db/test/` | `pnpm test` (in-memory SQLite, fake Turso) |
 | Cache (memory / Upstash) | `packages/cache` | `createCache(...)`, `cacheKeys`, `cacheTtl` |
 | Cache tests (8) | `packages/cache/test/` | `pnpm test` (fake clock, fake Upstash) |
-| Environment template | `.env.example` | Copy to `.env` |
+| Environment template | `.env.example` | Copy to `.env`; defaults to the Turso database |
+| Turso database | `whats-business-sol`, AWS US East (Virginia) | Add your token to `.env`; see [database-and-cache.md](database-and-cache.md#turso-database) |
 | CI | `.github/workflows/ci.yml` | Runs on every pull request and push to `main` |
 | CD | `.github/workflows/deploy.yml` | Runs after CI passes on `main`; needs Render hook secrets |
 | Docs checks | `scripts/check-docs-*.sh` | Run by CI; can be run locally with `bash` |

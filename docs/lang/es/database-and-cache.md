@@ -4,14 +4,30 @@ Los dos paquetes **no tienen dependencias en tiempo de ejecución**: SQLite en l
 
 ## Configuración
 
-| Variable | Local | Nube (semana del cliente) |
+Turso es la base de datos por defecto, en desarrollo local y en la nube, así todos ven los mismos datos. El archivo SQLite local sigue disponible para trabajar sin conexión.
+
+| Variable | Por defecto (local y nube) | Alternativa sin conexión |
 | --- | --- | --- |
-| `DATABASE_URL` | `file:./data/dev.db` (la carpeta se crea sola) | `libsql://<db>-<org>.turso.io` |
-| `DATABASE_AUTH_TOKEN` | no hace falta | Token de Turso (`turso db tokens create <db>`) |
+| `DATABASE_URL` | `libsql://whats-business-sol-dawich.aws-us-east-1.turso.io` | `file:./data/dev.db` (la carpeta se crea sola) |
+| `DATABASE_AUTH_TOKEN` | Token de Turso (ver abajo) | no hace falta |
 | `UPSTASH_REDIS_REST_URL` | vacío → caché en memoria | De la consola de Upstash |
 | `UPSTASH_REDIS_REST_TOKEN` | vacío | De la consola de Upstash |
 
 Copia `.env.example` a `.env` y completa lo que necesites. `.env` nunca se sube al repo.
+
+### Base de datos en Turso
+
+| Ajuste | Valor |
+| --- | --- |
+| Organización | `dawich` |
+| Base de datos | `whats-business-sol` |
+| Región | AWS US East (Virginia) |
+| URL | `libsql://whats-business-sol-dawich.aws-us-east-1.turso.io` |
+| Panel | [app.turso.tech/dawich/databases/whats-business-sol](https://app.turso.tech/dawich/databases/whats-business-sol) |
+
+Token: en el panel, **Create Token** → cópialo en `DATABASE_AUTH_TOKEN` de tu `.env`, y más adelante en las variables de entorno del hospedaje. Nunca lo subas al repo ni lo pegues en issues o chats. Las tablas se crean solas la primera vez que la app se conecta.
+
+Las pruebas nunca usan Turso: corren contra SQLite en memoria y un Turso simulado, así el CI nunca toca datos reales.
 
 ## Base de datos (`packages/db`)
 

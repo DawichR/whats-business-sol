@@ -4,14 +4,30 @@ Both packages have **no runtime dependencies**: local SQLite comes with Node (`n
 
 ## Configuration
 
-| Variable | Local | Cloud (client trial week) |
+Turso is the default database for local development and the cloud, so everyone sees the same data. A local SQLite file remains available for working offline.
+
+| Variable | Default (local and cloud) | Offline alternative |
 | --- | --- | --- |
-| `DATABASE_URL` | `file:./data/dev.db` (folder created automatically) | `libsql://<db>-<org>.turso.io` |
-| `DATABASE_AUTH_TOKEN` | not needed | Turso token (`turso db tokens create <db>`) |
+| `DATABASE_URL` | `libsql://whats-business-sol-dawich.aws-us-east-1.turso.io` | `file:./data/dev.db` (folder created automatically) |
+| `DATABASE_AUTH_TOKEN` | Turso token (see below) | not needed |
 | `UPSTASH_REDIS_REST_URL` | leave empty → in-memory cache | From the Upstash console |
 | `UPSTASH_REDIS_REST_TOKEN` | leave empty | From the Upstash console |
 
 Copy `.env.example` to `.env` and fill in what you need. `.env` is never committed.
+
+### Turso database
+
+| Setting | Value |
+| --- | --- |
+| Organization | `dawich` |
+| Database | `whats-business-sol` |
+| Region | AWS US East (Virginia) |
+| URL | `libsql://whats-business-sol-dawich.aws-us-east-1.turso.io` |
+| Dashboard | [app.turso.tech/dawich/databases/whats-business-sol](https://app.turso.tech/dawich/databases/whats-business-sol) |
+
+Token: in the dashboard, **Create Token** → copy it into `DATABASE_AUTH_TOKEN` in your `.env`, and later into the hosting service's environment variables. Never commit it or paste it in issues or chats. Tables are created automatically the first time the app connects.
+
+Tests never use Turso: they run against in-memory SQLite and a fake Turso server, so CI never touches real data.
 
 ## Database (`packages/db`)
 

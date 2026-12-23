@@ -22,7 +22,8 @@ Fases 1 a 3 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos y
 | Pruebas de la base (13) | `packages/db/test/` | `pnpm test` (SQLite en memoria, Turso simulado) |
 | Caché (memoria / Upstash) | `packages/cache` | `createCache(...)`, `cacheKeys`, `cacheTtl` |
 | Pruebas del caché (8) | `packages/cache/test/` | `pnpm test` (reloj y Upstash simulados) |
-| Plantilla de entorno | `.env.example` | Copiar a `.env` |
+| Plantilla de entorno | `.env.example` | Copiar a `.env`; apunta a la base de Turso |
+| Base de datos en Turso | `whats-business-sol`, AWS US East (Virginia) | Agrega tu token en `.env`; ver [database-and-cache.md](database-and-cache.md#base-de-datos-en-turso) |
 | CI | `.github/workflows/ci.yml` | Corre en cada pull request y push a `main` |
 | CD | `.github/workflows/deploy.yml` | Corre cuando el CI pasa en `main`; necesita los secrets de Render |
 | Chequeos de docs | `scripts/check-docs-*.sh` | Los corre el CI; en local con `bash` |

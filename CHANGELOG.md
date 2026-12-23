@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed
+
+- Turso database `whats-business-sol` (AWS US East, Virginia) is now the default `DATABASE_URL` for local and cloud; SQLite file kept for offline work.
+
 ### Added (phase 3)
 
 - `packages/db`: SQLite via built-in `node:sqlite` locally and Turso via its HTTP API, selected by `DATABASE_URL`; migrations (contacts, messages, cases, webhook logs, policies) and repositories; 13 tests.
