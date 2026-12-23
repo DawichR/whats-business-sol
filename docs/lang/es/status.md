@@ -4,7 +4,7 @@ _Última actualización: 2026-12-23_
 
 ## Fase actual
 
-Fases 1 a 4 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, caché y el bot de WhatsApp con la Cloud API oficial. Siguiente: probarlo con tu teléfono, luego el back-office (fase 6) o Baileys (fase 5).
+Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, caché y el bot de WhatsApp con tres canales intercambiables (Cloud API, Twilio, Baileys). Siguiente: probarlo con tu teléfono vía Baileys, luego el back-office (fase 6).
 
 ## Qué existe
 
@@ -34,15 +34,17 @@ Fases 1 a 4 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Changelog | `CHANGELOG.md` | Agregar entradas bajo **Unreleased** |
 | Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md). Corre Node con `--use-system-ca` (funciona detrás de VPN/proxy que inspeccionan TLS) |
 | Configuración del bot | `apps/bot/src/config.ts` | Variables de entorno, validadas al arrancar |
-| Pruebas del bot (16) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
+| Pruebas del bot (17) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
 | Canales de WhatsApp | `packages/channels` | Cloud API y Twilio: canal (enviar) + adaptador de webhook (verificar, leer); se elige con `WHATSAPP_PROVIDER` |
 | Pruebas de los canales (11) | `packages/channels/test/` | `pnpm test` (incluye el ejemplo de firma publicado por Twilio) |
+| Canal Baileys (no oficial) | `packages/channel-baileys` | `WHATSAPP_PROVIDER=baileys` y escanear el QR; ver [baileys-setup.md](baileys-setup.md). Sesión en `data/baileys-auth/` |
+| Pruebas de Baileys (7) | `packages/channel-baileys/test/` | `pnpm test` (lectura de mensajes; no necesita conexión) |
 | Back-office pendiente | `apps/admin` | Solo README; se construye en la fase 6 |
 
 ## Siguiente
 
 1. Proteger `main` (ver [workflow.md](workflow.md#proteger-main-recomendado-gratis)).
-2. Probar en tu teléfono con el Sandbox de Twilio ([twilio-setup.md](twilio-setup.md)). La ruta de Meta espera el portfolio comercial del cliente.
+2. Probar en tu teléfono con Baileys y un número de repuesto ([baileys-setup.md](baileys-setup.md)). El sandbox de prueba de Twilio no registró el mensaje `join`; la ruta de Meta espera el portfolio comercial del cliente.
 3. Fase 6: back-office en Next.js leyendo la misma base.
 
 ## Pendientes

@@ -8,6 +8,7 @@
 | [workflow.md](workflow.md) | Setup on macOS/Windows, GitHub flow, CI/CD, protecting `main`. |
 | [architecture.md](architecture.md) | Monorepo layout, ports and adapters, stack per environment, cache, back-office, CI, phases. |
 | [bot-flow.md](bot-flow.md) | The conversation menu and replies the bot sends. |
+| [baileys-setup.md](baileys-setup.md) | Fastest local test: link a spare number like WhatsApp Web (unofficial). |
 | [twilio-setup.md](twilio-setup.md) | Fastest test: Twilio WhatsApp Sandbox, no Meta paperwork. |
 | [whatsapp-setup.md](whatsapp-setup.md) | Create the Meta app, use the test number, send the first message, echo bot, webhook. |
 | [free-options.md](free-options.md) | Free WhatsApp APIs and free hosting, with their limits and risks. |

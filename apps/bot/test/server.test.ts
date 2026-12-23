@@ -187,9 +187,16 @@ test('Twilio: signature uses PUBLIC_URL / X-Forwarded-Proto when behind a tunnel
 
 test('config: twilio provider needs only Twilio credentials and defaults to the sandbox sender', () => {
   assert.throws(() => loadConfig({ WHATSAPP_PROVIDER: 'twilio' }), /TWILIO_ACCOUNT_SID is required[\s\S]*TWILIO_AUTH_TOKEN/);
-  assert.throws(() => loadConfig({ WHATSAPP_PROVIDER: 'telegram' }), /must be "cloud-api" or "twilio"/);
+  assert.throws(() => loadConfig({ WHATSAPP_PROVIDER: 'telegram' }), /must be one of cloud-api, twilio, baileys/);
   const c = loadConfig({ WHATSAPP_PROVIDER: 'twilio', TWILIO_ACCOUNT_SID: 'AC1', TWILIO_AUTH_TOKEN: 't' });
   assert.equal(c.provider, 'twilio');
   assert.equal(c.twilio.from, 'whatsapp:+14155238886');
   assert.equal(c.twilio.validateSignature, true);
+});
+
+test('config: baileys needs no credentials; pairing phone is digits only', () => {
+  const c = loadConfig({ WHATSAPP_PROVIDER: 'baileys', BAILEYS_PAIRING_PHONE: '+1 (829) 970-3724' });
+  assert.equal(c.provider, 'baileys');
+  assert.equal(c.baileys.authDir, 'data/baileys-auth');
+  assert.equal(c.baileys.pairingPhone, '18299703724');
 });

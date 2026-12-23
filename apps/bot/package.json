@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@wbs/cache": "workspace:*",
+    "@wbs/channel-baileys": "workspace:*",
     "@wbs/channels": "workspace:*",
     "@wbs/core": "workspace:*",
     "@wbs/db": "workspace:*"

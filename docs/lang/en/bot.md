@@ -1,6 +1,6 @@
 # Bot (`apps/bot`)
 
-The bot is a small HTTP server that receives WhatsApp messages from Meta (Cloud API) or Twilio, chosen with `WHATSAPP_PROVIDER`, runs the menu flow, replies, stores everything in the database and hands cases to the agent. Node's built-in `http` module; no framework.
+The bot is a small HTTP server that receives WhatsApp messages from Meta (Cloud API), Twilio or Baileys, chosen with `WHATSAPP_PROVIDER`, runs the menu flow, replies, stores everything in the database and hands cases to the agent. Node's built-in `http` module; no framework.
 
 ## Run it locally
 
@@ -29,7 +29,7 @@ Use `https://<tunnel>/webhook` as the Callback URL in Meta ([whatsapp-setup.md](
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `WHATSAPP_PROVIDER` | No | `cloud-api` (default) or `twilio` ([twilio-setup.md](twilio-setup.md)) |
+| `WHATSAPP_PROVIDER` | No | `cloud-api` (default), `twilio` ([twilio-setup.md](twilio-setup.md)) or `baileys` ([baileys-setup.md](baileys-setup.md)) |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Yes for Twilio | Twilio Console → Account Info |
 | `TWILIO_WHATSAPP_FROM` | No | Default `whatsapp:+14155238886` (sandbox) |
 | `TWILIO_VALIDATE_SIGNATURE` | No | Default `true`. `false` only for local debugging |

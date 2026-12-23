@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCache } from '@wbs/cache';
 import {
@@ -7,6 +8,7 @@ import {
   createCloudApiWebhook,
   createTwilioChannel,
   createTwilioWebhook,
+  type InboundMessage,
   type WebhookAdapter,
 } from '@wbs/channels';
 import { openDatabase } from '@wbs/db';
@@ -15,7 +17,8 @@ import { ConfigError, loadConfig } from './config.ts';
 import { createBotServer } from './server.ts';
 
 // Load the repo-root .env when present (local development). In the cloud, variables come from the host.
-const envFile = fileURLToPath(new URL('../../../.env', import.meta.url));
+const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const envFile = resolve(repoRoot, '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const log = (event: string, data: Record<string, unknown> = {}) =>
@@ -47,6 +50,13 @@ try {
 const cache = createCache({ upstashUrl: config.cache.upstashUrl, upstashToken: config.cache.upstashToken });
 let channel: Channel;
 let webhook: WebhookAdapter;
+// Baileys has no webhook: messages arrive over its socket and are handed to the bot below.
+let baileysInbox: (m: InboundMessage) => Promise<void> = async () => undefined;
+let botReady: () => void = () => undefined;
+const botStarted = new Promise<void>((r) => {
+  botReady = r;
+});
+let closeBaileys: (() => void) | undefined;
 if (config.provider === 'twilio') {
   channel = createTwilioChannel({
     accountSid: config.twilio.accountSid,
@@ -54,6 +64,22 @@ if (config.provider === 'twilio') {
     from: config.twilio.from,
   });
   webhook = createTwilioWebhook(config.twilio.authToken, { validate: config.twilio.validateSignature });
+} else if (config.provider === 'baileys') {
+  const { connectBaileys } = await import('@wbs/channel-baileys');
+  const dir = config.baileys.authDir;
+  const authDir = isAbsolute(dir) ? dir : resolve(repoRoot, dir);
+  const conn = await connectBaileys({
+    authDir,
+    pairingPhone: config.baileys.pairingPhone,
+    onMessage: async (m) => {
+      await botStarted;
+      await baileysInbox(m);
+    },
+    log,
+  });
+  channel = conn.channel;
+  closeBaileys = conn.close;
+  webhook = noWebhook('baileys');
 } else {
   channel = createCloudApiChannel({
     token: config.whatsapp.token,
@@ -61,6 +87,11 @@ if (config.provider === 'twilio') {
     graphVersion: config.whatsapp.graphVersion,
   });
   webhook = createCloudApiWebhook(config.whatsapp.appSecret);
+}
+
+/** Webhook adapter for socket-based channels: every POST /webhook is rejected. */
+function noWebhook(name: string): WebhookAdapter {
+  return { name, verify: () => false, parse: () => [], ack: { contentType: 'text/plain', body: '' } };
 }
 
 const bot = createBot({
@@ -73,6 +104,27 @@ const bot = createBot({
   sessionResetHours: config.sessionResetHours,
   log,
 });
+
+baileysInbox = async (m) => {
+  const started = Date.now();
+  let error: string | null = null;
+  try {
+    await bot.handle(m);
+  } catch (err) {
+    error = (err as Error).message;
+    log('handle_failed', { id: m.id, error });
+  }
+  await db.repos.webhookLogs
+    .add({
+      channel: 'baileys',
+      statusCode: error ? 500 : 200,
+      durationMs: Date.now() - started,
+      summary: '1 message(s)',
+      error,
+    })
+    .catch(() => undefined);
+};
+botReady();
 
 const server = createBotServer({
   bot,
@@ -91,13 +143,18 @@ server.listen(config.port, () => {
     cache: cache.kind,
     provider: config.provider,
     signatureCheck:
-      config.provider === 'twilio' ? config.twilio.validateSignature : Boolean(config.whatsapp.appSecret),
+      config.provider === 'twilio'
+        ? config.twilio.validateSignature
+        : config.provider === 'cloud-api'
+          ? Boolean(config.whatsapp.appSecret)
+          : 'n/a',
     agent: config.agentPhone ? 'set' : 'not set',
   });
 });
 
 async function shutdown(signal: string) {
   log('shutdown', { signal });
+  closeBaileys?.();
   server.close();
   await server.idle();
   await db.close();
