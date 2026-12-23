@@ -1,8 +1,10 @@
 # whats-business-sol
 
+[![CI](https://github.com/DawichR/whats-business-sol/actions/workflows/ci.yml/badge.svg)](https://github.com/DawichR/whats-business-sol/actions/workflows/ci.yml)
+
 WhatsApp automation for an insurance brokerage: a 24/7 menu bot (quotes, renewals, claims, other questions), handoff to a human agent, policy-expiry reminders, and a Next.js back-office to monitor every request.
 
-> **Status:** planning. The architecture is approved-pending; no application code yet. See [docs/lang/en/status.md](docs/lang/en/status.md).
+> **Status:** phase 1 done — monorepo skeleton, CI/CD and the core menu flow with tests. See [docs/lang/en/status.md](docs/lang/en/status.md).
 
 ## Documentation
 
@@ -12,6 +14,7 @@ All documentation lives in `docs/lang/<language>/` and exists in **English** and
 | --- | --- | --- |
 | Index | [docs/lang/en/README.md](docs/lang/en/README.md) | [docs/lang/es/README.md](docs/lang/es/README.md) |
 | Current status | [status.md](docs/lang/en/status.md) | [status.md](docs/lang/es/status.md) |
+| Workflow, CI/CD | [workflow.md](docs/lang/en/workflow.md) | [workflow.md](docs/lang/es/workflow.md) |
 | Architecture | [architecture.md](docs/lang/en/architecture.md) | [architecture.md](docs/lang/es/architecture.md) |
 | Bot conversation flow | [bot-flow.md](docs/lang/en/bot-flow.md) | [bot-flow.md](docs/lang/es/bot-flow.md) |
 | WhatsApp setup (Meta app, test number, webhook) | [whatsapp-setup.md](docs/lang/en/whatsapp-setup.md) | [whatsapp-setup.md](docs/lang/es/whatsapp-setup.md) |
@@ -24,4 +27,12 @@ TypeScript monorepo (pnpm workspaces): Fastify bot, Next.js back-office, SQLite/
 
 ## Documentation rule
 
-Every change that adds or changes behaviour updates `status.md` **in both languages** in the same commit. See [docs/README.md](docs/README.md).
+Every change that adds or changes behaviour updates `status.md` **in both languages** in the same commit. CI enforces it. See [docs/README.md](docs/README.md) and [CLAUDE.md](CLAUDE.md).
+
+## Quick start
+
+```bash
+corepack enable
+pnpm install
+pnpm check   # lint, types, tests, build
+```

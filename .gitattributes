@@ -1,0 +1,5 @@
+# Same line endings on macOS and Windows
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

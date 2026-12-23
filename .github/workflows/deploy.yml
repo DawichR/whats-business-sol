@@ -1,0 +1,31 @@
+name: Deploy
+
+# Runs after CI succeeds on main (GitHub flow: merge PR → CI → deploy).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Trigger Render deploys
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Call Render deploy hooks
+        env:
+          BOT_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BOT }}
+          ADMIN_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_ADMIN }}
+        run: |
+          if [ -z "$BOT_HOOK" ] && [ -z "$ADMIN_HOOK" ]; then
+            echo "::notice::No Render deploy hooks configured yet (secrets RENDER_DEPLOY_HOOK_BOT / RENDER_DEPLOY_HOOK_ADMIN). Skipping."
+            exit 0
+          fi
+          if [ -n "$BOT_HOOK" ]; then curl -fsS -X POST "$BOT_HOOK" > /dev/null && echo "Bot deploy triggered"; fi
+          if [ -n "$ADMIN_HOOK" ]; then curl -fsS -X POST "$ADMIN_HOOK" > /dev/null && echo "Admin deploy triggered"; fi

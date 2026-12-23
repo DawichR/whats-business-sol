@@ -1,0 +1,17 @@
+{
+  "name": "@wbs/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Conversation domain: menu flow, states and cases. No external runtime dependencies.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Phase 1: pnpm monorepo skeleton (`apps/`, `packages/`), shared TypeScript config, Biome lint.
+- `packages/core`: menu conversation flow (quotes, renewals, claims, questions, agent handoff, inactivity reset) with 11 tests.
+- CI (`.github/workflows/ci.yml`): lint, type check, tests and build on Ubuntu, macOS and Windows; docs parity and status-updated checks.
+- CD (`.github/workflows/deploy.yml`): triggers Render deploy hooks after CI passes on `main`.
+- Dependabot for npm and GitHub Actions; pull request template.
+- Workflow guide in `docs/lang/en/workflow.md` and `docs/lang/es/workflow.md`; `CLAUDE.md` contributor rules.
+
+## [0.0.1] - 2026-12-23
+
+### Added
+
+- Bilingual documentation (`docs/lang/en`, `docs/lang/es`): status, architecture, bot flow, WhatsApp setup, free options, references.
