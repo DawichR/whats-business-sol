@@ -3,12 +3,14 @@ import type { BotTexts } from './types.ts';
 /** Default customer-facing texts (Spanish, Dominican Republic market). */
 export const defaultTexts: BotTexts = {
   menu:
-    'Hola, atendemos 24/7.\n\n' +
-    'Escriba el número de la opción que desea:\n' +
-    '1 - Cotizar vehículo o salud\n' +
-    '2 - Renovar\n' +
-    '3 - Asistencia con reclamo\n' +
-    '4 - Otras consultas',
+    '¡Hola! 👋 Gracias por escribirnos.\n' +
+    'Le atendemos 24/7 en todo lo relacionado con sus seguros.\n\n' +
+    '¿En qué le podemos ayudar hoy? Responda con el número de la opción:\n\n' +
+    '1️⃣ Cotizar seguro de vehículo o salud\n' +
+    '2️⃣ Renovar su póliza\n' +
+    '3️⃣ Reportar o dar seguimiento a un reclamo\n' +
+    '4️⃣ Otras consultas\n\n' +
+    'Puede escribir *0* en cualquier momento para volver a este menú.',
   quoteType:
     '¿Qué tipo de seguro desea cotizar?\n\n' +
     '1 - Vehículo – Ley\n' +

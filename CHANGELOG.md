@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed
+
+- Friendlier welcome menu: greeting, clearer option names with emoji numbers, and a reminder that "0" returns to the menu.
+
 ### Added
 
 - Baileys channel (`packages/channel-baileys`, unofficial WhatsApp Web link for demos with a spare number): QR or pairing-code login, session in `data/baileys-auth/`, auto-reconnect, LID-aware replies, media forwarding to the agent; `WHATSAPP_PROVIDER=baileys`; docs `baileys-setup.md` (en/es).

@@ -61,7 +61,7 @@ test('with agent: bot stays quiet but forwards', () => {
 
 test('"0" returns to the menu at any time', () => {
   const { results, session } = chat(['hola', '4', 'duda', '0']);
-  assert.match(reply(results[3]), /Escriba el número/);
+  assert.match(reply(results[3]), /Responda con el número/);
   assert.equal(session?.state, ConversationState.Menu);
 });
 

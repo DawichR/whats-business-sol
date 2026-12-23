@@ -14,7 +14,7 @@ Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Configuración de TypeScript compartida | `tsconfig.base.json` | Cada paquete la extiende |
 | Lint y formato (Biome) | `biome.json` | `pnpm lint`, `pnpm format` |
 | Flujo de conversación | `packages/core/src/flow.ts` | `step(session, message)` devuelve respuestas, nueva sesión y aviso al agente |
-| Textos del bot (español) | `packages/core/src/texts.ts` | Edita `defaultTexts` o pasa `texts` en las opciones |
+| Textos del bot (español) | `packages/core/src/texts.ts` | Edita `defaultTexts` o pasa `texts` en las opciones. Menú de bienvenida: saludo, opciones numeradas con emoji y aviso del "0" |
 | Pruebas del core (11) | `packages/core/test/flow.test.ts` | `pnpm test` |
 | Base de datos (SQLite / Turso) | `packages/db` | `openDatabase({ url })`; ver [database-and-cache.md](database-and-cache.md) |
 | Migraciones del esquema | `packages/db/src/migrations.ts` | Se aplican solas al abrir; agrega nuevas al final |
