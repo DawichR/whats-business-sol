@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { botConfigured } from '../../../../lib/bot-api.ts';
 import { repos } from '../../../../lib/db.ts';
 import { CASE_STATUS_LABEL, formatDateTime, formatPhone } from '../../../../lib/format.ts';
+import { ReplyForm } from './reply-form.tsx';
 
 const KIND_LABEL: Record<string, string> = {
   image: '📷 Imagen',
@@ -18,9 +20,10 @@ export default async function Conversation({ params }: { params: Promise<{ phone
   const r = await repos();
   const contact = await r.contacts.get(phone.replace(/\D/g, ''));
   if (!contact) notFound();
-  const [messages, cases] = await Promise.all([
+  const [messages, cases, mediaIds] = await Promise.all([
     r.messages.listByPhone(contact.phone, 300),
     r.cases.list({ limit: 500 }).then((all) => all.filter((c) => c.phone === contact.phone)),
+    r.media.idsForPhone(contact.phone).then((ids) => new Set(ids)),
   ]);
 
   return (
@@ -55,6 +58,7 @@ export default async function Conversation({ params }: { params: Promise<{ phone
             {messages.map((m) => (
               <div key={m.id} className={`bubble ${m.direction}`}>
                 {m.kind !== 'text' && <div className="kind">{KIND_LABEL[m.kind] ?? m.kind}</div>}
+                {m.waMessageId && mediaIds.has(m.waMessageId) && <Media id={m.waMessageId} kind={m.kind} />}
                 {m.body}
                 <span className="meta">{formatDateTime(m.createdAt)}</span>
               </div>
@@ -62,9 +66,37 @@ export default async function Conversation({ params }: { params: Promise<{ phone
           </div>
         )}
       </section>
-      <p className="sub">
-        Para responder, el agente usa <code>/r {contact.phone} texto</code> desde su WhatsApp.
-      </p>
+      <ReplyForm phone={contact.phone} enabled={botConfigured()} />
     </>
+  );
+}
+
+function Media({ id, kind }: { id: string; kind: string }) {
+  const src = `/media/${encodeURIComponent(id)}`;
+  if (kind === 'image' || kind === 'sticker') {
+    return (
+      <a href={src} target="_blank" rel="noreferrer">
+        <img className="media" src={src} alt="Imagen enviada por el cliente" loading="lazy" />
+      </a>
+    );
+  }
+  if (kind === 'audio') {
+    return (
+      <audio className="media" controls src={src}>
+        <track kind="captions" />
+      </audio>
+    );
+  }
+  if (kind === 'video') {
+    return (
+      <video className="media" controls src={src}>
+        <track kind="captions" />
+      </video>
+    );
+  }
+  return (
+    <a className="file" href={src} target="_blank" rel="noreferrer">
+      Abrir archivo
+    </a>
   );
 }

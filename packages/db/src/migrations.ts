@@ -73,6 +73,30 @@ export const migrations: Migration[] = [
       )`,
     ],
   },
+  {
+    version: 3,
+    name: 'media files and whatsapp session',
+    statements: [
+      // Files customers send (ID cards, licences…), keyed by the WhatsApp message id. Base64 text keeps
+      // the Turso HTTP driver simple; files are small (photos, PDFs).
+      `CREATE TABLE media (
+        message_id TEXT PRIMARY KEY,
+        phone TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        file_name TEXT,
+        size INTEGER NOT NULL,
+        data_base64 TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+      'CREATE INDEX idx_media_phone ON media (phone, created_at)',
+      // Linked-device session for the Baileys channel, so a restart or redeploy keeps WhatsApp linked.
+      `CREATE TABLE wa_auth (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )`,
+    ],
+  },
 ];
 
 /** Applies pending migrations in order. Safe to call on every start. Returns versions applied. */

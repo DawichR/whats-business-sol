@@ -171,11 +171,46 @@ export function createBot(deps: BotDeps) {
       }
     }
 
+    await storeMedia(msg);
     log('handled', { from: msg.from, state: result.session.state, replies: result.replies.length });
     return { processed: true, replies: result.replies.length, ...(caseId ? { caseId } : {}) };
   }
 
-  return { handle };
+  /** Saves the file a customer sent (ID card, licence…) so the back-office can show it. Best-effort. */
+  async function storeMedia(msg: InboundMessage): Promise<void> {
+    if (!msg.hasMedia || !msg.mediaId || !deps.channel.downloadMedia) return;
+    try {
+      const file = await deps.channel.downloadMedia(msg.mediaId);
+      if (!file) return;
+      if (file.data.byteLength > MAX_MEDIA_BYTES) {
+        log('media_too_large', { id: msg.id, bytes: file.data.byteLength });
+        return;
+      }
+      await deps.repos.media.save({
+        messageId: msg.id,
+        phone: msg.from,
+        mimeType: file.mimeType,
+        fileName: file.fileName ?? null,
+        data: file.data,
+      });
+    } catch (err) {
+      log('media_save_failed', { id: msg.id, error: (err as Error).message });
+    }
+  }
+
+  /** Sends a message typed by the agent in the back-office (stored in the customer's history). */
+  async function reply(to: string, text: string): Promise<string | null> {
+    const phone = to.replace(/\D/g, '');
+    await deps.repos.contacts.touch(phone);
+    const r = await deps.channel.sendText(phone, text);
+    await deps.repos.messages.add({ phone, direction: 'out', body: text, waMessageId: r.id });
+    return r.id;
+  }
+
+  return { handle, reply };
 }
+
+/** Files above this size are not stored (they still reach the agent on WhatsApp). */
+const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
 
 export type Bot = ReturnType<typeof createBot>;

@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/cases', label: 'Casos' },
   { href: '/policies', label: 'Pólizas' },
   { href: '/logs', label: 'Registros' },
+  { href: '/whatsapp', label: 'WhatsApp' },
 ];
 
 export default async function PanelLayout({ children }: { children: ReactNode }) {

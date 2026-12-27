@@ -44,6 +44,9 @@ Use `https://<tunnel>/webhook` as the Callback URL in Meta ([whatsapp-setup.md](
 | `BUSINESS_TAGLINE` | No | Replaces the default motivational line |
 | `INSTAGRAM_URL`, `FACEBOOK_URL` | No | Shown under the menu |
 | `SESSION_RESET_HOURS` | No | Default 12 |
+| `BOT_API_TOKEN` | No | Turns on the back-office API: `GET /api/status`, `POST /api/send` `{to, text}`, `POST /api/relink` (Bearer token) |
+| `KEEPALIVE_URL` / `KEEPALIVE` | No | Self-ping every 10 min to stay awake on free hosts; defaults to Render's `RENDER_EXTERNAL_URL`; `KEEPALIVE=false` turns it off |
+| `BAILEYS_AUTH_STORE` | No | `db` (default: WhatsApp session in the database) or `files` (`BAILEYS_AUTH_DIR`) |
 | `REMINDERS_ENABLED`, `REMINDER_DAYS`, `REMINDER_HOURS`, `REMINDER_TIMEZONE` | No | Expiry reminders; defaults `true`, `30,7,1`, `9-19`, `America/Santo_Domingo` ([reminders.md](reminders.md)) |
 | `PORT` | No | Default 3000 |
 | `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Yes for Turso | See [database-and-cache.md](database-and-cache.md) |

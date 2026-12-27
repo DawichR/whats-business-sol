@@ -81,3 +81,17 @@ test('without an agent phone, cases are still opened and nothing is sent to an a
   assert.equal((await db.repos.cases.list())[0]?.reason, 'Renovación');
   assert.ok(channel.sent.every((s) => s.to === CUSTOMER));
 });
+
+test('media the customer sends is downloaded and stored for the back-office', async () => {
+  const { bot, db, channel } = await setup();
+  channel.downloadMedia = async (id) => ({ data: new Uint8Array([1, 2, 3]), mimeType: 'image/jpeg', fileName: `${id}.jpg` });
+  await bot.handle(msg(CUSTOMER, 'hola'));
+  await bot.handle(msg(CUSTOMER, '1'));
+  await bot.handle(msg(CUSTOMER, '1'));
+  const photo = msg(CUSTOMER, 'cédula', { type: 'image', hasMedia: true, mediaId: 'MEDIA9' });
+  await bot.handle(photo);
+  const saved = await db.repos.media.get(photo.id);
+  assert.equal(saved?.mimeType, 'image/jpeg');
+  assert.equal(saved?.size, 3);
+  assert.equal(saved?.fileName, 'MEDIA9.jpg');
+});

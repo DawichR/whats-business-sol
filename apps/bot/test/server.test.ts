@@ -217,3 +217,61 @@ test('config: reminder defaults and validation', () => {
   assert.throws(() => loadConfig({ ...base, REMINDER_HOURS: '20-8' }), /REMINDER_HOURS/);
   assert.throws(() => loadConfig({ ...base, REMINDER_TIMEZONE: 'Mars/Base' }), /REMINDER_TIMEZONE/);
 });
+
+test('back-office API: off without token, needs the bearer, sends and reports status', async () => {
+  const off = await start();
+  assert.equal((await fetch(`${off.base}/api/status`)).status, 404);
+  await off.stop();
+
+  const ctx = await setup();
+  let relinked = false;
+  const server = createBotServer({
+    bot: ctx.bot,
+    repos: ctx.db.repos,
+    webhook: createCloudApiWebhook(),
+    apiToken: 'secret-token',
+    status: () => ({ connected: true, number: '18299703724' }),
+    relink: async () => {
+      relinked = true;
+    },
+  });
+  await new Promise<void>((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const auth = { Authorization: 'Bearer secret-token', 'Content-Type': 'application/json' };
+
+  assert.equal((await fetch(`${base}/api/status`, { headers: { Authorization: 'Bearer nope' } })).status, 401);
+  const status = (await (await fetch(`${base}/api/status`, { headers: auth })).json()) as {
+    whatsapp: { connected: boolean };
+  };
+  assert.equal(status.whatsapp.connected, true);
+
+  const bad = await fetch(`${base}/api/send`, { method: 'POST', headers: auth, body: '{"to":"1"}' });
+  assert.equal(bad.status, 400);
+  const sent = await fetch(`${base}/api/send`, {
+    method: 'POST',
+    headers: auth,
+    body: JSON.stringify({ to: '+1 829 111 2222', text: 'Hola Ana, su cotización está lista.' }),
+  });
+  assert.equal(sent.status, 200);
+  assert.deepEqual(ctx.channel.sent.at(-1), { to: '18291112222', body: 'Hola Ana, su cotización está lista.' });
+  assert.equal((await ctx.db.repos.messages.listByPhone('18291112222')).at(-1)?.direction, 'out');
+
+  assert.equal((await fetch(`${base}/api/relink`, { method: 'POST', headers: auth })).status, 200);
+  assert.equal(relinked, true);
+  await new Promise((r) => server.close(r));
+});
+
+test('config: API token, keep-alive from Render, session store', () => {
+  const c = loadConfig({
+    WHATSAPP_PROVIDER: 'baileys',
+    BOT_API_TOKEN: 't',
+    RENDER_EXTERNAL_URL: 'https://wbs-bot.onrender.com',
+  });
+  assert.equal(c.apiToken, 't');
+  assert.equal(c.keepAliveUrl, 'https://wbs-bot.onrender.com');
+  assert.equal(c.publicUrl, 'https://wbs-bot.onrender.com');
+  assert.equal(c.baileys.authStore, 'db');
+  const local = loadConfig({ WHATSAPP_PROVIDER: 'baileys', BAILEYS_AUTH_STORE: 'files', KEEPALIVE: 'false' });
+  assert.equal(local.baileys.authStore, 'files');
+  assert.equal(local.keepAliveUrl, undefined);
+});

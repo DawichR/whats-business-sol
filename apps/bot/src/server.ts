@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { WebhookAdapter, WebhookRequest } from '@wbs/channels';
 import type { Repositories } from '@wbs/db';
@@ -14,10 +15,19 @@ export interface ServerDeps {
   publicUrl?: string | undefined;
   /** Shown on /health. */
   info?: Record<string, string>;
+  /** Bearer token for the back-office API (/api/*). Without it the API is off. */
+  apiToken?: string | undefined;
+  /** WhatsApp connection state for the back-office (Baileys: connected, QR…). */
+  status?: (() => Record<string, unknown>) | undefined;
+  /** Forgets the WhatsApp session and starts a new link (Baileys). */
+  relink?: (() => Promise<void>) | undefined;
   log?: (event: string, data?: Record<string, unknown>) => void;
 }
 
 const MAX_BODY = 1_000_000;
+
+const sha = (v: string) => createHash('sha256').update(v).digest();
+const safeEqual = (a: string, b: string) => timingSafeEqual(sha(a), sha(b));
 
 function readBody(req: IncomingMessage): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -40,6 +50,7 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
  * - GET  /health   → status JSON
  * - GET  /webhook  → Meta verification handshake (Cloud API)
  * - POST /webhook  → incoming messages (answered 200 at once, processed right after)
+ * - GET  /api/status, POST /api/send, POST /api/relink → back-office API (Bearer token)
  */
 export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<void> } {
   const log = deps.log ?? (() => undefined);
@@ -76,6 +87,48 @@ export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<vo
       .catch((err: Error) => log('webhook_log_failed', { error: err.message }));
   }
 
+  async function handleApi(
+    req: IncomingMessage,
+    path: string,
+    json: (status: number, body: unknown) => void,
+  ): Promise<void> {
+    const token = deps.apiToken;
+    const given = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
+    if (!token) return json(404, { error: 'api disabled' });
+    if (!safeEqual(given, token)) return json(401, { error: 'unauthorized' });
+
+    if (req.method === 'GET' && path === '/api/status') {
+      return json(200, { ok: true, ...deps.info, whatsapp: deps.status?.() ?? null });
+    }
+    if (req.method === 'POST' && path === '/api/send') {
+      let body: { to?: unknown; text?: unknown };
+      try {
+        body = JSON.parse((await readBody(req)).toString('utf8')) as typeof body;
+      } catch {
+        return json(400, { error: 'invalid JSON' });
+      }
+      const to = String(body.to ?? '').replace(/\D/g, '');
+      const text = String(body.text ?? '').trim();
+      if (to.length < 8 || !text) return json(400, { error: 'to and text are required' });
+      if (text.length > 4000) return json(400, { error: 'text too long' });
+      try {
+        const id = await deps.bot.reply(to, text);
+        log('api_sent', { to });
+        return json(200, { ok: true, id });
+      } catch (err) {
+        log('api_send_failed', { to, error: (err as Error).message });
+        return json(502, { error: (err as Error).message });
+      }
+    }
+    if (req.method === 'POST' && path === '/api/relink') {
+      if (!deps.relink) return json(400, { error: 'this channel has no link to reset' });
+      await deps.relink();
+      log('api_relink');
+      return json(200, { ok: true });
+    }
+    return json(404, { error: 'not found' });
+  }
+
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const json = (status: number, body: unknown) => {
@@ -87,6 +140,7 @@ export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<vo
       return json(200, { ok: true, ...deps.info });
     }
 
+    if (url.pathname.startsWith('/api/')) return handleApi(req, url.pathname, json);
     if (url.pathname !== '/webhook') return json(404, { error: 'not found' });
 
     if (req.method === 'GET') {

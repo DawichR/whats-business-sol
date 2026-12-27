@@ -46,6 +46,16 @@ export interface ConversationSummary extends Contact {
   lastAt: number;
 }
 
+export interface MediaFile {
+  messageId: string;
+  phone: string;
+  mimeType: string;
+  fileName: string | null;
+  size: number;
+  data: Buffer;
+  createdAt: number;
+}
+
 export interface Policy {
   policyNumber: string;
   holderName: string;
@@ -304,7 +314,61 @@ export function createRepositories(db: SqlDriver, now: () => number = Date.now) 
     },
   };
 
-  return { contacts, messages, cases, webhookLogs, policies, reminders };
+  const media = {
+    async save(m: { messageId: string; phone: string; mimeType: string; fileName?: string | null; data: Uint8Array }) {
+      const buf = Buffer.from(m.data);
+      await db.execute(
+        `INSERT INTO media (message_id, phone, mime_type, file_name, size, data_base64, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (message_id) DO NOTHING`,
+        [m.messageId, m.phone, m.mimeType, m.fileName ?? null, buf.length, buf.toString('base64'), now()],
+      );
+    },
+    async get(messageId: string): Promise<MediaFile | undefined> {
+      const { rows } = await db.execute('SELECT * FROM media WHERE message_id = ?', [messageId]);
+      const r = rows[0];
+      if (!r) return undefined;
+      return {
+        messageId: str(r.message_id),
+        phone: str(r.phone),
+        mimeType: str(r.mime_type),
+        fileName: r.file_name === null || r.file_name === undefined ? null : String(r.file_name),
+        size: Number(r.size ?? 0),
+        data: Buffer.from(str(r.data_base64), 'base64'),
+        createdAt: Number(r.created_at ?? 0),
+      };
+    },
+    /** Message ids (of this phone) that have a stored file. */
+    async idsForPhone(phone: string): Promise<string[]> {
+      const { rows } = await db.execute('SELECT message_id FROM media WHERE phone = ?', [phone]);
+      return rows.map((r) => str(r.message_id));
+    },
+  };
+
+  /** Key/value store for the WhatsApp linked-device session (Baileys). */
+  const waAuth = {
+    async read(key: string): Promise<string | undefined> {
+      const { rows } = await db.execute('SELECT value FROM wa_auth WHERE key = ?', [key]);
+      return rows[0] ? str(rows[0].value) : undefined;
+    },
+    /** null deletes the key. */
+    async write(key: string, value: string | null): Promise<void> {
+      if (value === null) {
+        await db.execute('DELETE FROM wa_auth WHERE key = ?', [key]);
+        return;
+      }
+      await db.execute(
+        `INSERT INTO wa_auth (key, value, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [key, value, now()],
+      );
+    },
+    /** Forgets the whole session (next start shows a new QR). */
+    async clear(): Promise<void> {
+      await db.execute('DELETE FROM wa_auth');
+    },
+  };
+
+  return { contacts, messages, cases, webhookLogs, policies, reminders, media, waAuth };
 }
 
 export type Repositories = ReturnType<typeof createRepositories>;

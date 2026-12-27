@@ -20,12 +20,13 @@ Run the bot at the same time in another terminal (`pnpm start:bot`).
 | --- | --- |
 | Login | Password form and the 3D hero (shield, orbiting key, car, home and heart on a pedestal) |
 | Inicio | Open cases, messages in 24 h, customers, policies expiring in 30 days, reminders sent in 7 days, errors in 24 h; recent cases and upcoming expiries |
-| Conversaciones | Every customer with their last message; click to see the full WhatsApp-style history and their cases |
+| Conversaciones | Every customer with their last message; click to see the full WhatsApp-style history (with the photos and documents they sent), their cases, and a box to **reply** |
 | Casos | Filter by status; **Tomar** (in progress), **Cerrar**, **Reabrir** |
 | Pólizas | Add or update a policy (same data as `/poliza`), list with expiry badges, delete |
 | Registros | Last 200 webhook/socket logs with status, duration and errors |
+| WhatsApp | Connection state and number; the **QR to link** the bot number (refreshes by itself); button to link again |
 
-Replies to customers are still sent by the agent from WhatsApp (`/r phone text`): the WhatsApp session lives in the bot process.
+Replies typed in the panel go through the bot's API (`BOT_URL` + `BOT_API_TOKEN`), because the WhatsApp session lives in the bot process. The agent can still reply from WhatsApp with `/r phone text`. Files customers send are stored in the `media` table (up to 8 MB each) and served only to signed-in admins.
 
 ## Security
 
@@ -43,6 +44,7 @@ Built with **React Three Fiber** (React renderer for three.js) and **drei** help
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | Yes | Password to sign in |
 | `ADMIN_SESSION_SECRET` | No | Extra secret for the session cookie |
+| `BOT_URL`, `BOT_API_TOKEN` | For replies and the WhatsApp page | Where the bot is and the shared API token |
 | `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Same as the bot | The back-office reads the same database |
 | `BUSINESS_NAME` | No | Shown in the header and page title |
 | `REMINDER_TIMEZONE`, `REMINDER_DAYS` | No | Dates are shown in this zone; reminder schedule shown on Pólizas |

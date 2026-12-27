@@ -1,0 +1,67 @@
+# Render Blueprint: bot + back-office on the free plan (docs/lang/en/deploy.md).
+# New → Blueprint → pick this repo. Fill the variables marked "sync: false" when Render asks.
+services:
+  # WhatsApp bot (Baileys). Keeps itself awake with a self-ping (RENDER_EXTERNAL_URL) and keeps the
+  # WhatsApp session in Turso, so restarts and redeploys don't ask for a new QR.
+  - type: web
+    name: joan-seguros-bot
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false
+    startCommand: pnpm --filter @wbs/bot start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: WHATSAPP_PROVIDER
+        value: baileys
+      - key: BUSINESS_NAME
+        value: Joan Seguros
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
+      - key: AGENT_PHONE
+        sync: false
+      - key: BOT_API_TOKEN
+        generateValue: true
+      - key: REMINDER_TIMEZONE
+        value: America/Santo_Domingo
+
+  # Back-office (Next.js). Sleeps when nobody uses it; the first visit after a pause takes ~1 minute.
+  - type: web
+    name: joan-seguros-admin
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @wbs/admin build
+    startCommand: pnpm --filter @wbs/admin exec next start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: BUSINESS_NAME
+        value: Joan Seguros
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      # Public URL of the bot, e.g. https://joan-seguros-bot.onrender.com
+      - key: BOT_URL
+        sync: false
+      - key: BOT_API_TOKEN
+        fromService:
+          type: web
+          name: joan-seguros-bot
+          envVarKey: BOT_API_TOKEN
+      - key: REMINDER_TIMEZONE
+        value: America/Santo_Domingo

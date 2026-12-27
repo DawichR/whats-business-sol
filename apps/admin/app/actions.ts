@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { adminPassword, requireAdmin, sessionSecret } from '../lib/auth.ts';
+import { botApi } from '../lib/bot-api.ts';
 import { repos } from '../lib/db.ts';
 import { SESSION_COOKIE, SESSION_MAX_AGE, safeEqual, sessionToken } from '../lib/session.ts';
 
@@ -70,4 +71,24 @@ export async function deletePolicy(form: FormData): Promise<void> {
   if (policyNumber) await (await repos()).policies.remove(policyNumber);
   revalidatePath('/policies');
   revalidatePath('/');
+}
+
+export async function sendReply(_prev: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const to = field(form, 'to').replace(/\D/g, '');
+  const text = field(form, 'text');
+  if (!text) return { error: 'Escriba un mensaje.' };
+  try {
+    await botApi('/api/send', { method: 'POST', body: { to, text } });
+  } catch (err) {
+    return { error: `No se pudo enviar: ${(err as Error).message}` };
+  }
+  revalidatePath(`/conversations/${to}`);
+  return { ok: 'Enviado.' };
+}
+
+export async function relinkWhatsApp(): Promise<void> {
+  await requireAdmin();
+  await botApi('/api/relink', { method: 'POST' }).catch(() => undefined);
+  revalidatePath('/whatsapp');
 }

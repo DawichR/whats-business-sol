@@ -19,6 +19,7 @@ All documentation lives in `docs/lang/<language>/` and exists in **English** and
 | Workflow, CI/CD | [workflow.md](docs/lang/en/workflow.md) | [workflow.md](docs/lang/es/workflow.md) |
 | Architecture | [architecture.md](docs/lang/en/architecture.md) | [architecture.md](docs/lang/es/architecture.md) |
 | Bot conversation flow | [bot-flow.md](docs/lang/en/bot-flow.md) | [bot-flow.md](docs/lang/es/bot-flow.md) |
+| Free hosting (Render) | [deploy.md](docs/lang/en/deploy.md) | [deploy.md](docs/lang/es/deploy.md) |
 | Back-office (Next.js) | [admin.md](docs/lang/en/admin.md) | [admin.md](docs/lang/es/admin.md) |
 | Policy-expiry reminders | [reminders.md](docs/lang/en/reminders.md) | [reminders.md](docs/lang/es/reminders.md) |
 | Quick test with Baileys (unofficial, spare number) | [baileys-setup.md](docs/lang/en/baileys-setup.md) | [baileys-setup.md](docs/lang/es/baileys-setup.md) |

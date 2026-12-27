@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { Channel, InboundMessage, MediaKind, SendResult, WebhookAdapter } from './types.ts';
+import type { Channel, DownloadedMedia, InboundMessage, MediaKind, SendResult, WebhookAdapter } from './types.ts';
 
 /** Twilio's shared WhatsApp sandbox number. Your console shows the one for your account. */
 export const TWILIO_SANDBOX_FROM = 'whatsapp:+14155238886';
@@ -42,6 +42,15 @@ export function createTwilioChannel(opts: TwilioOptions): Channel {
       post({ To: toAddress(to), MediaUrl: mediaUrl, ...(caption ? { Body: caption } : {}) }),
     async markRead() {
       // Not available through Twilio.
+    },
+    async downloadMedia(mediaUrl): Promise<DownloadedMedia | null> {
+      // Twilio media URLs need the account credentials and redirect to the file.
+      const res = await doFetch(mediaUrl, { headers: { Authorization: auth }, redirect: 'follow' });
+      if (!res.ok) return null;
+      return {
+        data: new Uint8Array(await res.arrayBuffer()),
+        mimeType: res.headers.get('content-type') ?? 'application/octet-stream',
+      };
     },
   };
 }
