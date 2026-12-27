@@ -14,7 +14,7 @@ Un monorepo en TypeScript con dos apps (bot y back-office) y un paquete por resp
 whats-business-sol/
   apps/
     bot/        Servidor del webhook (Node http): recibe mensajes, ejecuta el flujo, pasa casos al agente
-    admin/      Back-office (Next.js): panel, conversaciones, casos, logs, pólizas, QR de Baileys
+    admin/      Back-office (Next.js): panel, conversaciones, casos, logs, pólizas
   packages/
     core/       Dominio: menú, estados, casos. Sin dependencias externas, totalmente probado
     channels/   Adaptadores de WhatsApp: cloud-api (oficial) y baileys (no oficial)

@@ -1,0 +1,29 @@
+{
+  "name": "@wbs/admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Back-office (Next.js) to monitor conversations, cases, policies and webhook logs.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --use-system-ca ./node_modules/next/dist/bin/next dev --port 3001",
+    "build": "next build",
+    "start": "node --use-system-ca ./node_modules/next/dist/bin/next start --port 3001",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.0",
+    "@react-three/fiber": "^9.4.0",
+    "@wbs/core": "workspace:*",
+    "@wbs/db": "workspace:*",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": ">=0.180.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": ">=0.180.0 <1.0.0"
+  }
+}
