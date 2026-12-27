@@ -6,6 +6,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- Back-office `apps/admin` (Next.js): password login with a React Three Fiber hero (shield, orbiting key, insured items), dashboard, conversations with WhatsApp-style history, cases with status actions, policies CRUD, webhook logs. `contacts.listConversations` and `contacts.count` in `@wbs/db`. Docs `admin.md` (en/es).
+
+### Added
+
 - Policy-expiry reminders: hourly job sends each customer a reminder 30, 7 and 1 day before expiry (configurable, 9-19 local, once per stage, catches up after downtime, retries failures) and a summary to the agent. Agent commands `/poliza`, `/polizas`, `/borrar`. Migration 2 adds `policy_reminders`. Docs `reminders.md` (en/es).
 
 ### Added

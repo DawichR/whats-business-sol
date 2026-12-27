@@ -119,6 +119,28 @@ test('policies: upsert and find by expiry dates', async () => {
   assert.deepEqual(await repos.policies.expiringOn([]), []);
 });
 
+test('contacts: conversations with the latest message, newest first', async () => {
+  let t = 1000;
+  const db = await openDatabase({ url: ':memory:' });
+  const repos = createRepositories(db.driver, () => t++);
+  await repos.contacts.touch('1809', 'Ana');
+  await repos.messages.add({ phone: '1809', direction: 'in', body: 'hola' });
+  await repos.contacts.touch('1829', 'Luis');
+  await repos.messages.add({ phone: '1829', direction: 'in', body: '1' });
+  await repos.messages.add({ phone: '1809', direction: 'out', body: 'menú' });
+  await repos.contacts.touch('1849', null);
+  const list = await repos.contacts.listConversations();
+  assert.deepEqual(
+    list.map((c) => [c.phone, c.lastBody, c.lastDirection]),
+    [
+      ['1849', null, null],
+      ['1809', 'menú', 'out'],
+      ['1829', '1', 'in'],
+    ],
+  );
+  assert.equal(await repos.contacts.count(), 3);
+});
+
 test('policies: get, upcoming and remove', async () => {
   const { repos } = await openDatabase({ url: ':memory:' });
   await repos.policies.upsert({ policyNumber: 'P1', holderName: 'Ana', phone: '1809', expiresOn: '2026-12-01' });

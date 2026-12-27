@@ -39,6 +39,13 @@ export interface WebhookLog {
   error: string | null;
 }
 
+export interface ConversationSummary extends Contact {
+  lastBody: string | null;
+  lastDirection: Direction | null;
+  lastKind: string | null;
+  lastAt: number;
+}
+
 export interface Policy {
   policyNumber: string;
   holderName: string;
@@ -112,6 +119,31 @@ export function createRepositories(db: SqlDriver, now: () => number = Date.now) 
     async listRecent(limit = 50): Promise<Contact[]> {
       const { rows } = await db.execute('SELECT * FROM contacts ORDER BY last_seen_at DESC LIMIT ?', [limit]);
       return rows.map(toContact);
+    },
+    /** Contacts with their latest message, most recent conversation first (back-office inbox). */
+    async listConversations(limit = 50): Promise<ConversationSummary[]> {
+      const { rows } = await db.execute(
+        `SELECT c.*, m.body AS last_body, m.direction AS last_direction, m.kind AS last_kind,
+                COALESCE(m.created_at, c.last_seen_at) AS last_at
+         FROM contacts c
+         LEFT JOIN messages m ON m.id = (
+           SELECT id FROM messages WHERE phone = c.phone ORDER BY created_at DESC, id DESC LIMIT 1
+         )
+         ORDER BY last_at DESC
+         LIMIT ?`,
+        [limit],
+      );
+      return rows.map((r) => ({
+        ...toContact(r),
+        lastBody: r.last_body === null || r.last_body === undefined ? null : String(r.last_body),
+        lastDirection: r.last_direction === 'out' ? 'out' : r.last_direction === 'in' ? 'in' : null,
+        lastKind: r.last_kind === null || r.last_kind === undefined ? null : String(r.last_kind),
+        lastAt: Number(r.last_at ?? 0),
+      }));
+    },
+    async count(): Promise<number> {
+      const { rows } = await db.execute('SELECT COUNT(*) AS n FROM contacts');
+      return Number(rows[0]?.n ?? 0);
     },
   };
 

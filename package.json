@@ -12,6 +12,8 @@
     "format:check": "biome format .",
     "dev:bot": "pnpm --filter @wbs/bot dev",
     "start:bot": "pnpm --filter @wbs/bot start",
+    "dev:admin": "pnpm --filter @wbs/admin dev",
+    "start:admin": "pnpm --filter @wbs/admin build && pnpm --filter @wbs/admin start",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
