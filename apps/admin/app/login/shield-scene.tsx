@@ -51,28 +51,44 @@ function heartShape(): THREE.Shape {
   return s;
 }
 
+/**
+ * Turns a curved Shape into a clean polygon before extruding. A path that ends on its start point
+ * (or repeats points) makes the cap triangulation fail, leaving holes in the front face.
+ */
+function cleanShape(shape: THREE.Shape, divisions = 64): THREE.Shape {
+  const points: THREE.Vector2[] = [];
+  for (const p of shape.getPoints(divisions)) {
+    const last = points[points.length - 1];
+    if (!last || last.distanceTo(p) > 1e-4) points.push(p);
+  }
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (first && last && points.length > 3 && first.distanceTo(last) < 1e-4) points.pop();
+  return new THREE.Shape(points);
+}
+
 const extrude = (depth: number, bevel: number) => ({
   depth,
   bevelEnabled: true,
   bevelThickness: bevel,
   bevelSize: bevel,
-  bevelSegments: 6,
-  curveSegments: 48,
+  bevelSegments: 4,
+  curveSegments: 12,
 });
 
 function Shield() {
   const group = useRef<THREE.Group>(null);
   const body = useMemo(() => {
-    const g = new THREE.ExtrudeGeometry(shieldShape(1), extrude(0.28, 0.08));
+    const g = new THREE.ExtrudeGeometry(cleanShape(shieldShape(1)), extrude(0.28, 0.04));
     g.center();
     return g;
   }, []);
   const rim = useMemo(() => {
-    const g = new THREE.ExtrudeGeometry(shieldShape(1.1), extrude(0.2, 0.06));
+    const g = new THREE.ExtrudeGeometry(cleanShape(shieldShape(1.1)), extrude(0.16, 0.04));
     g.center();
     return g;
   }, []);
-  const hole = useMemo(() => new THREE.ExtrudeGeometry(keyholeShape(), extrude(0.08, 0.02)), []);
+  const hole = useMemo(() => new THREE.ExtrudeGeometry(cleanShape(keyholeShape()), extrude(0.08, 0.02)), []);
   const slot = useMemo(() => {
     const s = new THREE.Shape();
     s.moveTo(-0.08, 0.14);
@@ -92,13 +108,14 @@ function Shield() {
   return (
     <Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.6}>
       <group ref={group} position={[0, 1.75, 0]}>
-        <mesh geometry={rim} position={[0, 0, -0.06]} castShadow>
+        {/* Rim sits fully behind the green face so the two never share a surface. */}
+        <mesh geometry={rim} position={[0, 0, -0.12]} castShadow>
           <meshStandardMaterial color={GOLD} metalness={0.9} roughness={0.28} />
         </mesh>
         <mesh geometry={body} castShadow>
           <meshPhysicalMaterial color={GREEN} roughness={0.32} clearcoat={1} clearcoatRoughness={0.15} />
         </mesh>
-        <group position={[0, 0.05, 0.2]}>
+        <group position={[0, 0.05, 0.19]}>
           <mesh geometry={hole}>
             <meshStandardMaterial color={GOLD} metalness={0.9} roughness={0.25} />
           </mesh>
@@ -192,7 +209,7 @@ function House(props: { position: [number, number, number]; rotation?: [number, 
 
 function Heart(props: { position: [number, number, number] }) {
   const geo = useMemo(() => {
-    const g = new THREE.ExtrudeGeometry(heartShape(), extrude(0.16, 0.06));
+    const g = new THREE.ExtrudeGeometry(cleanShape(heartShape()), extrude(0.16, 0.05));
     g.center();
     return g;
   }, []);
@@ -230,15 +247,22 @@ export default function ShieldScene() {
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [0, 2.6, 8], fov: 34 }}
+      camera={{ position: [0, 3.2, 11.5], fov: 34 }}
       gl={{ antialias: true }}
       style={{ position: 'absolute', inset: 0 }}
     >
       <color attach="background" args={['#efede7']} />
       <hemisphereLight args={['#ffffff', '#d8d2c4', 0.8]} />
-      <directionalLight position={[4, 7, 5]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight
+        position={[4, 7, 5]}
+        intensity={1.6}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+      />
 
-      <group position={[0, -0.9, 0]}>
+      <group position={[0, -0.6, 0]}>
         <Pedestal />
         <Shield />
         <OrbitingKey />
