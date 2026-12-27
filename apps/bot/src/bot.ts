@@ -1,6 +1,15 @@
 import { type Cache, cacheKeys, cacheTtl } from '@wbs/cache';
 import type { Channel, InboundMessage, MediaKind } from '@wbs/channels';
-import { defaultTexts, menuText, type Session, step, withSocialLinks } from '@wbs/core';
+import {
+  defaultTexts,
+  formatDateEs,
+  localDateTime,
+  menuText,
+  parseDate,
+  type Session,
+  step,
+  withSocialLinks,
+} from '@wbs/core';
 import type { Repositories } from '@wbs/db';
 
 export interface BotDeps {
@@ -15,6 +24,11 @@ export interface BotDeps {
   instagramUrl?: string | undefined;
   facebookUrl?: string | undefined;
   sessionResetHours?: number;
+  /** IANA zone for "today" in agent commands (default America/Santo_Domingo). */
+  timeZone?: string;
+  /** Reminder schedule, shown when the agent registers a policy. */
+  reminderDays?: number[];
+  now?: () => number;
   log?: (event: string, data?: Record<string, unknown>) => void;
 }
 
@@ -43,7 +57,7 @@ export function createBot(deps: BotDeps) {
     await deps.repos.messages.add({ phone: to, direction: 'out', body, waMessageId: r.id });
   }
 
-  /** Commands the agent sends to the bot number: /r <phone> <text>, /menu <phone>. */
+  /** Commands the agent sends to the bot number: /r, /menu, /poliza, /polizas, /borrar. */
   async function agentCommand(text: string): Promise<number> {
     const agent = deps.agentPhone ?? '';
     const reply = text.match(/^\/r\s+\+?(\d+)\s+([\s\S]+)$/i);
@@ -53,6 +67,40 @@ export function createBot(deps: BotDeps) {
       await deps.channel.sendText(agent, `✅ Enviado a +${reply[1]}`);
       return 2;
     }
+    const policy = text.match(/^\/poliza\s+\+?(\d+)\s+(\S+)\s+(\S+)\s*([\s\S]*)$/i);
+    if (policy?.[1] && policy[2] && policy[3]) {
+      const expiresOn = parseDate(policy[3]);
+      if (!expiresOn) {
+        await deps.channel.sendText(agent, `❌ Fecha no válida: ${policy[3]}. Use 15/01/2027 o 2027-01-15.`);
+        return 1;
+      }
+      const holderName = (policy[4] ?? '').trim();
+      await deps.repos.policies.upsert({ policyNumber: policy[2], holderName, phone: policy[1], expiresOn });
+      const days = deps.reminderDays?.length ? ` Recordatorios: ${deps.reminderDays.join(', ')} días antes.` : '';
+      await deps.channel.sendText(
+        agent,
+        `✅ Póliza ${policy[2]}${holderName ? ` de ${holderName}` : ''} (+${policy[1]}) vence el ${formatDateEs(expiresOn)}.${days}`,
+      );
+      return 1;
+    }
+    if (/^\/polizas$/i.test(text)) {
+      const today = localDateTime((deps.now ?? Date.now)(), deps.timeZone ?? 'America/Santo_Domingo').date;
+      const list = await deps.repos.policies.upcoming(today, 15);
+      const lines = list.map(
+        (p) => `• ${formatDateEs(p.expiresOn)} — ${p.policyNumber}${p.holderName ? ` (${p.holderName})` : ''} +${p.phone}`,
+      );
+      await deps.channel.sendText(
+        agent,
+        lines.length ? `📋 Próximos vencimientos:\n${lines.join('\n')}` : '📋 No hay pólizas por vencer registradas.',
+      );
+      return 1;
+    }
+    const remove = text.match(/^\/borrar\s+(\S+)$/i);
+    if (remove?.[1]) {
+      const ok = await deps.repos.policies.remove(remove[1]);
+      await deps.channel.sendText(agent, ok ? `🗑️ Póliza ${remove[1]} eliminada.` : `❌ No encontré la póliza ${remove[1]}.`);
+      return 1;
+    }
     const menu = text.match(/^\/menu\s+\+?(\d+)$/i);
     if (menu?.[1]) {
       await deps.cache.delete(cacheKeys.session(menu[1]));
@@ -61,7 +109,12 @@ export function createBot(deps: BotDeps) {
     }
     await deps.channel.sendText(
       agent,
-      'Comandos:\n/r 18095551234 texto → responde al cliente\n/menu 18095551234 → lo devuelve al menú',
+      'Comandos:\n' +
+        '/r 18095551234 texto → responde al cliente\n' +
+        '/menu 18095551234 → lo devuelve al menú\n' +
+        '/poliza 18095551234 AUTO-123 15/01/2027 Ana Pérez → registra una póliza para recordarle el vencimiento\n' +
+        '/polizas → próximos vencimientos\n' +
+        '/borrar AUTO-123 → elimina una póliza',
     );
     return 1;
   }

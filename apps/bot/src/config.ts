@@ -1,3 +1,5 @@
+import { parseReminderDays } from '@wbs/core';
+
 export type Provider = 'cloud-api' | 'twilio' | 'baileys';
 const PROVIDERS: Provider[] = ['cloud-api', 'twilio', 'baileys'];
 
@@ -34,6 +36,15 @@ export interface BotConfig {
   instagramUrl: string | undefined;
   facebookUrl: string | undefined;
   sessionResetHours: number;
+  reminders: {
+    enabled: boolean;
+    /** Days before expiry, largest first, e.g. [30, 7, 1]. */
+    days: number[];
+    /** IANA zone for "today" and sending hours. */
+    timeZone: string;
+    /** Local hours when reminders go out: from (included) to until (excluded). */
+    hours: { from: number; until: number };
+  };
   database: { url: string; authToken: string | undefined };
   cache: { upstashUrl: string | undefined; upstashToken: string | undefined };
 }
@@ -63,6 +74,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
   if (!Number.isInteger(port) || port <= 0) problems.push('PORT must be a positive integer');
   const resetHours = Number(env.SESSION_RESET_HOURS ?? 12);
   if (!(resetHours > 0)) problems.push('SESSION_RESET_HOURS must be a positive number');
+
+  const timeZone = opt(env.REMINDER_TIMEZONE) ?? 'America/Santo_Domingo';
+  try {
+    new Intl.DateTimeFormat('en', { timeZone });
+  } catch {
+    problems.push(`REMINDER_TIMEZONE is not a valid time zone: ${timeZone}`);
+  }
+  const hoursMatch = (opt(env.REMINDER_HOURS) ?? '9-19').match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
+  const hourFrom = Number(hoursMatch?.[1] ?? -1);
+  const hourUntil = Number(hoursMatch?.[2] ?? -1);
+  if (!hoursMatch || hourFrom < 0 || hourUntil > 24 || hourFrom >= hourUntil) {
+    problems.push('REMINDER_HOURS must look like 9-19 (local from-until, 0-24)');
+  }
 
   const dbUrl = opt(env.DATABASE_URL) ?? 'file:./data/dev.db';
   const dbToken = opt(env.DATABASE_AUTH_TOKEN);
@@ -101,6 +125,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
     instagramUrl: opt(env.INSTAGRAM_URL),
     facebookUrl: opt(env.FACEBOOK_URL),
     sessionResetHours: resetHours,
+    reminders: {
+      enabled: env.REMINDERS_ENABLED !== 'false',
+      days: parseReminderDays(env.REMINDER_DAYS),
+      timeZone,
+      hours: { from: hourFrom, until: hourUntil },
+    },
     database: { url: dbUrl, authToken: dbToken },
     cache: { upstashUrl: opt(env.UPSTASH_REDIS_REST_URL), upstashToken: opt(env.UPSTASH_REDIS_REST_TOKEN) },
   };

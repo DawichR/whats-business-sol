@@ -8,6 +8,7 @@
 | [workflow.md](workflow.md) | Instalación en macOS/Windows, GitHub flow, CI/CD, proteger `main`. |
 | [architecture.md](architecture.md) | Estructura del monorepo, puertos y adaptadores, tecnología por entorno, caché, back-office, CI y fases. |
 | [bot-flow.md](bot-flow.md) | El menú de conversación y las respuestas del bot. |
+| [reminders.md](reminders.md) | Recordatorios de vencimiento: registrar pólizas, calendario, variables. |
 | [baileys-setup.md](baileys-setup.md) | Prueba local más rápida: vincular un número de repuesto como WhatsApp Web (no oficial). |
 | [twilio-setup.md](twilio-setup.md) | Prueba más rápida: Sandbox de WhatsApp de Twilio, sin trámites de Meta. |
 | [whatsapp-setup.md](whatsapp-setup.md) | Crear la app de Meta, usar el número de prueba, primer mensaje, bot de eco y webhook. |

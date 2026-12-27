@@ -44,6 +44,7 @@ Use `https://<tunnel>/webhook` as the Callback URL in Meta ([whatsapp-setup.md](
 | `BUSINESS_TAGLINE` | No | Replaces the default motivational line |
 | `INSTAGRAM_URL`, `FACEBOOK_URL` | No | Shown under the menu |
 | `SESSION_RESET_HOURS` | No | Default 12 |
+| `REMINDERS_ENABLED`, `REMINDER_DAYS`, `REMINDER_HOURS`, `REMINDER_TIMEZONE` | No | Expiry reminders; defaults `true`, `30,7,1`, `9-19`, `America/Santo_Domingo` ([reminders.md](reminders.md)) |
 | `PORT` | No | Default 3000 |
 | `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Yes for Turso | See [database-and-cache.md](database-and-cache.md) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | No | Empty = in-memory cache |
@@ -66,6 +67,9 @@ The agent writes to the bot's number from the `AGENT_PHONE` WhatsApp:
 | --- | --- |
 | `/r 18095551234 text` | Sends `text` to that customer (stored in their history) |
 | `/menu 18095551234` | That customer sees the menu again on their next message |
+| `/poliza 18095551234 AUTO-123 15/01/2027 Ana Pérez` | Registers a policy for expiry reminders ([reminders.md](reminders.md)) |
+| `/polizas` | Next expiries |
+| `/borrar AUTO-123` | Deletes a policy |
 | any other `/…` | Shows the help |
 
 WhatsApp only lets the bot write to someone who messaged it in the last 24 hours. The agent should send any message to the bot number once a day (for example "hola") so case notifications keep arriving.

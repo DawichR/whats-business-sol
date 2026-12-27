@@ -219,9 +219,60 @@ export function createRepositories(db: SqlDriver, now: () => number = Date.now) 
       const { rows } = await db.execute('SELECT * FROM policies ORDER BY expires_on LIMIT ?', [limit]);
       return rows.map(toPolicy);
     },
+    async get(policyNumber: string): Promise<Policy | undefined> {
+      const { rows } = await db.execute('SELECT * FROM policies WHERE policy_number = ?', [policyNumber]);
+      return rows[0] ? toPolicy(rows[0]) : undefined;
+    },
+    /** Policies expiring between two dates (YYYY-MM-DD, both included). */
+    async expiringBetween(fromDate: string, toDate: string): Promise<Policy[]> {
+      const { rows } = await db.execute(
+        'SELECT * FROM policies WHERE expires_on >= ? AND expires_on <= ? ORDER BY expires_on, policy_number',
+        [fromDate, toDate],
+      );
+      return rows.map(toPolicy);
+    },
+    /** Policies expiring on or after a date (YYYY-MM-DD), soonest first. */
+    async upcoming(fromDate: string, limit = 20): Promise<Policy[]> {
+      const { rows } = await db.execute(
+        'SELECT * FROM policies WHERE expires_on >= ? ORDER BY expires_on, policy_number LIMIT ?',
+        [fromDate, limit],
+      );
+      return rows.map(toPolicy);
+    },
+    /** Returns true when a policy was deleted. */
+    async remove(policyNumber: string): Promise<boolean> {
+      const r = await db.execute('DELETE FROM policies WHERE policy_number = ?', [policyNumber]);
+      return r.rowsAffected > 0;
+    },
   };
 
-  return { contacts, messages, cases, webhookLogs, policies };
+  const reminders = {
+    /**
+     * Reserves one reminder (policy + expiry + days before). Returns false when it was already sent,
+     * so two runs (or two servers) never send it twice.
+     */
+    async claim(policyNumber: string, expiresOn: string, daysBefore: number): Promise<boolean> {
+      const r = await db.execute(
+        `INSERT INTO policy_reminders (policy_number, expires_on, days_before, sent_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT DO NOTHING`,
+        [policyNumber, expiresOn, daysBefore, now()],
+      );
+      return r.rowsAffected > 0;
+    },
+    /** Undoes a claim when sending failed, so the next run retries. */
+    async release(policyNumber: string, expiresOn: string, daysBefore: number): Promise<void> {
+      await db.execute(
+        'DELETE FROM policy_reminders WHERE policy_number = ? AND expires_on = ? AND days_before = ?',
+        [policyNumber, expiresOn, daysBefore],
+      );
+    },
+    async countSince(since: number): Promise<number> {
+      const { rows } = await db.execute('SELECT COUNT(*) AS n FROM policy_reminders WHERE sent_at >= ?', [since]);
+      return Number(rows[0]?.n ?? 0);
+    },
+  };
+
+  return { contacts, messages, cases, webhookLogs, policies, reminders };
 }
 
 export type Repositories = ReturnType<typeof createRepositories>;

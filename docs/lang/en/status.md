@@ -4,7 +4,7 @@ _Last updated: 2026-12-23_
 
 ## Current phase
 
-Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the WhatsApp bot with three interchangeable channels (Cloud API, Twilio, Baileys). Next: test it with your phone through Baileys, then the back-office (phase 6).
+Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the WhatsApp bot with three interchangeable channels (Cloud API, Twilio, Baileys), tested end to end on WhatsApp through Baileys. Policy-expiry reminders done. Next: the back-office (phase 6), then free hosting.
 
 ## What exists
 
@@ -15,11 +15,11 @@ Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the Wh
 | Lint and format (Biome) | `biome.json` | `pnpm lint`, `pnpm format` |
 | Conversation flow | `packages/core/src/flow.ts` | `step(session, message)` returns replies, new session and agent notice |
 | Bot texts (Spanish) | `packages/core/src/texts.ts` | Edit `defaultTexts`, or pass `texts` in options. Welcome menu: `menuText()` greets by `BUSINESS_NAME` with a motivational line (`BUSINESS_TAGLINE`), numbered options with emoji, "0" hint |
-| Core tests (11) | `packages/core/test/flow.test.ts` | `pnpm test` |
+| Core tests (16) | `packages/core/test/` | `pnpm test` |
 | Database (SQLite / Turso) | `packages/db` | `openDatabase({ url })`; see [database-and-cache.md](database-and-cache.md) |
 | Schema migrations | `packages/db/src/migrations.ts` | Applied automatically on open; append new ones |
 | Repositories | `packages/db/src/repositories.ts` | `contacts`, `messages`, `cases`, `webhookLogs`, `policies` |
-| Database tests (13) | `packages/db/test/` | `pnpm test` (in-memory SQLite, fake Turso) |
+| Database tests (15) | `packages/db/test/` | `pnpm test` (in-memory SQLite, fake Turso) |
 | Cache (memory / Upstash) | `packages/cache` | `createCache(...)`, `cacheKeys`, `cacheTtl` |
 | Cache tests (8) | `packages/cache/test/` | `pnpm test` (fake clock, fake Upstash) |
 | Environment template | `.env.example` | Copy to `.env`; defaults to the Turso database |
@@ -34,7 +34,8 @@ Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the Wh
 | Changelog | `CHANGELOG.md` | Add entries under **Unreleased** |
 | WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md). Runs Node with `--use-system-ca` (works behind TLS-inspecting VPNs/proxies) |
 | Bot configuration | `apps/bot/src/config.ts` | Env variables, validated at start |
-| Bot tests (17) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server) |
+| Bot tests (23) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server, reminders) |
+| Expiry reminders | `apps/bot/src/reminders.ts`, `packages/core/src/reminders.ts`, table `policy_reminders` | Agent registers policies with `/poliza`; sent 30, 7, 1 days before, 9-19 local; see [reminders.md](reminders.md) |
 | WhatsApp channels | `packages/channels` | Cloud API and Twilio: channel (send) + webhook adapter (verify, parse); pick with `WHATSAPP_PROVIDER` |
 | Channel tests (11) | `packages/channels/test/` | `pnpm test` (incl. Twilio's published signature example) |
 | Baileys channel (unofficial) | `packages/channel-baileys` | `WHATSAPP_PROVIDER=baileys`, scan the QR; see [baileys-setup.md](baileys-setup.md). Session in `data/baileys-auth/` |
@@ -44,7 +45,7 @@ Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the Wh
 ## Next
 
 1. Protect `main` (see [workflow.md](workflow.md#protect-main-recommended-free)).
-2. Test on your phone with Baileys and a spare number ([baileys-setup.md](baileys-setup.md)). The Twilio trial sandbox did not register the `join` message; the Meta route waits for the client's business portfolio.
+2. Register a test policy with `/poliza` and check the reminder ([reminders.md](reminders.md)). The Meta route waits for the client's business portfolio; message templates for reminders come with it.
 3. Phase 6: Next.js back-office reading the same database.
 
 ## Open items
