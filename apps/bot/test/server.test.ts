@@ -200,3 +200,20 @@ test('config: baileys needs no credentials; pairing phone is digits only', () =>
   assert.equal(c.baileys.authDir, 'data/baileys-auth');
   assert.equal(c.baileys.pairingPhone, '18299703724');
 });
+
+test('config: reminder defaults and validation', () => {
+  const base = { WHATSAPP_PROVIDER: 'baileys' };
+  const c = loadConfig(base);
+  assert.deepEqual(c.reminders, {
+    enabled: true,
+    days: [30, 7, 1],
+    timeZone: 'America/Santo_Domingo',
+    hours: { from: 9, until: 19 },
+  });
+  const custom = loadConfig({ ...base, REMINDER_DAYS: '15,3', REMINDER_HOURS: '8-20', REMINDERS_ENABLED: 'false' });
+  assert.deepEqual(custom.reminders.days, [15, 3]);
+  assert.deepEqual(custom.reminders.hours, { from: 8, until: 20 });
+  assert.equal(custom.reminders.enabled, false);
+  assert.throws(() => loadConfig({ ...base, REMINDER_HOURS: '20-8' }), /REMINDER_HOURS/);
+  assert.throws(() => loadConfig({ ...base, REMINDER_TIMEZONE: 'Mars/Base' }), /REMINDER_TIMEZONE/);
+});

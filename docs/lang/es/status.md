@@ -4,7 +4,7 @@ _Última actualización: 2026-12-23_
 
 ## Fase actual
 
-Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, caché y el bot de WhatsApp con tres canales intercambiables (Cloud API, Twilio, Baileys). Siguiente: probarlo con tu teléfono vía Baileys, luego el back-office (fase 6).
+Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, caché y el bot de WhatsApp con tres canales intercambiables (Cloud API, Twilio, Baileys), probado de punta a punta en WhatsApp vía Baileys. Recordatorios de vencimiento listos. Siguiente: el back-office (fase 6) y luego el hospedaje gratis.
 
 ## Qué existe
 
@@ -15,11 +15,11 @@ Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Lint y formato (Biome) | `biome.json` | `pnpm lint`, `pnpm format` |
 | Flujo de conversación | `packages/core/src/flow.ts` | `step(session, message)` devuelve respuestas, nueva sesión y aviso al agente |
 | Textos del bot (español) | `packages/core/src/texts.ts` | Edita `defaultTexts` o pasa `texts` en las opciones. Menú de bienvenida: `menuText()` saluda con `BUSINESS_NAME` y una frase motivadora (`BUSINESS_TAGLINE`), opciones numeradas con emoji y aviso del "0" |
-| Pruebas del core (11) | `packages/core/test/flow.test.ts` | `pnpm test` |
+| Pruebas del core (16) | `packages/core/test/` | `pnpm test` |
 | Base de datos (SQLite / Turso) | `packages/db` | `openDatabase({ url })`; ver [database-and-cache.md](database-and-cache.md) |
 | Migraciones del esquema | `packages/db/src/migrations.ts` | Se aplican solas al abrir; agrega nuevas al final |
 | Repositorios | `packages/db/src/repositories.ts` | `contacts`, `messages`, `cases`, `webhookLogs`, `policies` |
-| Pruebas de la base (13) | `packages/db/test/` | `pnpm test` (SQLite en memoria, Turso simulado) |
+| Pruebas de la base (15) | `packages/db/test/` | `pnpm test` (SQLite en memoria, Turso simulado) |
 | Caché (memoria / Upstash) | `packages/cache` | `createCache(...)`, `cacheKeys`, `cacheTtl` |
 | Pruebas del caché (8) | `packages/cache/test/` | `pnpm test` (reloj y Upstash simulados) |
 | Plantilla de entorno | `.env.example` | Copiar a `.env`; apunta a la base de Turso |
@@ -34,7 +34,8 @@ Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Changelog | `CHANGELOG.md` | Agregar entradas bajo **Unreleased** |
 | Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md). Corre Node con `--use-system-ca` (funciona detrás de VPN/proxy que inspeccionan TLS) |
 | Configuración del bot | `apps/bot/src/config.ts` | Variables de entorno, validadas al arrancar |
-| Pruebas del bot (17) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real) |
+| Pruebas del bot (23) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real, recordatorios) |
+| Recordatorios de vencimiento | `apps/bot/src/reminders.ts`, `packages/core/src/reminders.ts`, tabla `policy_reminders` | El agente registra pólizas con `/poliza`; se envían 30, 7 y 1 día antes, de 9 a 19 hora local; ver [reminders.md](reminders.md) |
 | Canales de WhatsApp | `packages/channels` | Cloud API y Twilio: canal (enviar) + adaptador de webhook (verificar, leer); se elige con `WHATSAPP_PROVIDER` |
 | Pruebas de los canales (11) | `packages/channels/test/` | `pnpm test` (incluye el ejemplo de firma publicado por Twilio) |
 | Canal Baileys (no oficial) | `packages/channel-baileys` | `WHATSAPP_PROVIDER=baileys` y escanear el QR; ver [baileys-setup.md](baileys-setup.md). Sesión en `data/baileys-auth/` |
@@ -44,7 +45,7 @@ Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 ## Siguiente
 
 1. Proteger `main` (ver [workflow.md](workflow.md#proteger-main-recomendado-gratis)).
-2. Probar en tu teléfono con Baileys y un número de repuesto ([baileys-setup.md](baileys-setup.md)). El sandbox de prueba de Twilio no registró el mensaje `join`; la ruta de Meta espera el portfolio comercial del cliente.
+2. Registrar una póliza de prueba con `/poliza` y ver el recordatorio ([reminders.md](reminders.md)). La ruta de Meta espera el portfolio comercial del cliente; las plantillas para recordatorios llegan con ella.
 3. Fase 6: back-office en Next.js leyendo la misma base.
 
 ## Pendientes

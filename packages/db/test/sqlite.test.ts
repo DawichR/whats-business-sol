@@ -7,11 +7,11 @@ import { createRepositories, createSqliteDriver, migrate, openDatabase } from '.
 
 test('migrations apply once and are idempotent', async () => {
   const driver = createSqliteDriver(':memory:');
-  assert.deepEqual(await migrate(driver), [1]);
+  assert.deepEqual(await migrate(driver), [1, 2]);
   assert.deepEqual(await migrate(driver), []);
   const { rows } = await driver.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
   const tables = rows.map((r) => r.name);
-  for (const t of ['cases', 'contacts', 'messages', 'policies', 'schema_migrations', 'webhook_logs']) {
+  for (const t of ['cases', 'contacts', 'messages', 'policies', 'policy_reminders', 'schema_migrations', 'webhook_logs']) {
     assert.ok(tables.includes(t), `missing table ${t}`);
   }
   await driver.close();
@@ -117,6 +117,35 @@ test('policies: upsert and find by expiry dates', async () => {
     ['Ana M.'],
   );
   assert.deepEqual(await repos.policies.expiringOn([]), []);
+});
+
+test('policies: get, upcoming and remove', async () => {
+  const { repos } = await openDatabase({ url: ':memory:' });
+  await repos.policies.upsert({ policyNumber: 'P1', holderName: 'Ana', phone: '1809', expiresOn: '2026-12-01' });
+  await repos.policies.upsert({ policyNumber: 'P2', holderName: 'Luis', phone: '1829', expiresOn: '2027-02-01' });
+  await repos.policies.upsert({ policyNumber: 'P3', holderName: 'Eva', phone: '1849', expiresOn: '2027-01-15' });
+  assert.equal((await repos.policies.get('P2'))?.holderName, 'Luis');
+  assert.equal(await repos.policies.get('NOPE'), undefined);
+  assert.deepEqual(
+    (await repos.policies.upcoming('2026-12-27')).map((p) => p.policyNumber),
+    ['P3', 'P2'],
+  );
+  assert.deepEqual(
+    (await repos.policies.expiringBetween('2026-12-01', '2027-01-15')).map((p) => p.policyNumber),
+    ['P1', 'P3'],
+  );
+  assert.equal(await repos.policies.remove('P2'), true);
+  assert.equal(await repos.policies.remove('P2'), false);
+});
+
+test('reminders: claim once, release to retry', async () => {
+  const { repos } = await openDatabase({ url: ':memory:' });
+  assert.equal(await repos.reminders.claim('P1', '2027-01-15', 7), true);
+  assert.equal(await repos.reminders.claim('P1', '2027-01-15', 7), false);
+  assert.equal(await repos.reminders.claim('P1', '2027-01-15', 1), true);
+  await repos.reminders.release('P1', '2027-01-15', 7);
+  assert.equal(await repos.reminders.claim('P1', '2027-01-15', 7), true);
+  assert.equal(await repos.reminders.countSince(0), 2);
 });
 
 test('batch rolls back on error', async () => {

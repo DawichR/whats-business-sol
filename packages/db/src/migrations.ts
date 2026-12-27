@@ -59,6 +59,20 @@ export const migrations: Migration[] = [
       'CREATE INDEX idx_policies_expires ON policies (expires_on)',
     ],
   },
+  {
+    version: 2,
+    name: 'policy reminders',
+    statements: [
+      // One row per reminder sent; the primary key stops the same reminder going out twice.
+      `CREATE TABLE policy_reminders (
+        policy_number TEXT NOT NULL,
+        expires_on TEXT NOT NULL,
+        days_before INTEGER NOT NULL,
+        sent_at INTEGER NOT NULL,
+        PRIMARY KEY (policy_number, expires_on, days_before)
+      )`,
+    ],
+  },
 ];
 
 /** Applies pending migrations in order. Safe to call on every start. Returns versions applied. */

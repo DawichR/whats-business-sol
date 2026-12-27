@@ -6,6 +6,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- Policy-expiry reminders: hourly job sends each customer a reminder 30, 7 and 1 day before expiry (configurable, 9-19 local, once per stage, catches up after downtime, retries failures) and a summary to the agent. Agent commands `/poliza`, `/polizas`, `/borrar`. Migration 2 adds `policy_reminders`. Docs `reminders.md` (en/es).
+
+### Added
+
 - `BUSINESS_NAME` and `BUSINESS_TAGLINE`: the welcome greets by business name ("Bienvenido a …") with a motivational line.
 
 ### Changed

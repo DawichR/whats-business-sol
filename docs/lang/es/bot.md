@@ -44,6 +44,7 @@ Usa `https://<tunel>/webhook` como Callback URL en Meta ([whatsapp-setup.md](wha
 | `BUSINESS_TAGLINE` | No | Reemplaza la frase motivadora por defecto |
 | `INSTAGRAM_URL`, `FACEBOOK_URL` | No | Se muestran debajo del menú |
 | `SESSION_RESET_HOURS` | No | Por defecto 12 |
+| `REMINDERS_ENABLED`, `REMINDER_DAYS`, `REMINDER_HOURS`, `REMINDER_TIMEZONE` | No | Recordatorios de vencimiento; por defecto `true`, `30,7,1`, `9-19`, `America/Santo_Domingo` ([reminders.md](reminders.md)) |
 | `PORT` | No | Por defecto 3000 |
 | `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Sí para Turso | Ver [database-and-cache.md](database-and-cache.md) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | No | Vacías = caché en memoria |
@@ -66,6 +67,9 @@ El agente le escribe al número del bot desde el WhatsApp de `AGENT_PHONE`:
 | --- | --- |
 | `/r 18095551234 texto` | Le envía `texto` a ese cliente (queda en su historial) |
 | `/menu 18095551234` | Ese cliente vuelve a ver el menú en su próximo mensaje |
+| `/poliza 18095551234 AUTO-123 15/01/2027 Ana Pérez` | Registra una póliza para recordarle el vencimiento ([reminders.md](reminders.md)) |
+| `/polizas` | Próximos vencimientos |
+| `/borrar AUTO-123` | Elimina una póliza |
 | cualquier otro `/…` | Muestra la ayuda |
 
 WhatsApp solo deja que el bot le escriba a alguien que le escribió en las últimas 24 horas. El agente debe mandarle cualquier mensaje al número del bot una vez al día (por ejemplo "hola") para seguir recibiendo los avisos de casos.

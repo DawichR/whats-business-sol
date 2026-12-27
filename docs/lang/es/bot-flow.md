@@ -35,4 +35,4 @@ El nombre sale de `BUSINESS_NAME` y la frase motivadora de `BUSINESS_TAGLINE` (s
 - `0` o `menu` vuelve al menú en cualquier momento.
 - Tras 12 horas sin actividad, el siguiente mensaje muestra el menú otra vez.
 - Cuando el cliente ya entregó sus datos, el bot no interrumpe: reenvía cada mensaje al agente.
-- Recordatorio de vencimiento a cada cliente 15, 7 y 1 día antes (requiere plantilla aprobada por Meta).
+- Recordatorio de vencimiento a cada cliente 30, 7 y 1 día antes, entre 9:00 y 19:00 ([reminders.md](reminders.md)). Al escribir 2 empieza la renovación.

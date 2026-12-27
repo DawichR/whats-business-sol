@@ -14,6 +14,7 @@ import {
 import { openDatabase } from '@wbs/db';
 import { createBot } from './bot.ts';
 import { ConfigError, loadConfig } from './config.ts';
+import { createReminderJob } from './reminders.ts';
 import { createBotServer } from './server.ts';
 
 // Load the repo-root .env when present (local development). In the cloud, variables come from the host.
@@ -104,8 +105,22 @@ const bot = createBot({
   instagramUrl: config.instagramUrl,
   facebookUrl: config.facebookUrl,
   sessionResetHours: config.sessionResetHours,
+  timeZone: config.reminders.timeZone,
+  reminderDays: config.reminders.days,
   log,
 });
+
+const reminders = createReminderJob({
+  repos: db.repos,
+  channel,
+  days: config.reminders.days,
+  timeZone: config.reminders.timeZone,
+  hours: config.reminders.hours,
+  businessName: config.businessName,
+  agentPhone: config.agentPhone,
+  log,
+});
+if (config.reminders.enabled) reminders.start();
 
 baileysInbox = async (m) => {
   const started = Date.now();
@@ -151,11 +166,15 @@ server.listen(config.port, () => {
           ? Boolean(config.whatsapp.appSecret)
           : 'n/a',
     agent: config.agentPhone ? 'set' : 'not set',
+    reminders: config.reminders.enabled
+      ? `${config.reminders.days.join(',')} days, ${config.reminders.hours.from}-${config.reminders.hours.until} ${config.reminders.timeZone}`
+      : 'off',
   });
 });
 
 async function shutdown(signal: string) {
   log('shutdown', { signal });
+  reminders.stop();
   closeBaileys?.();
   server.close();
   await server.idle();

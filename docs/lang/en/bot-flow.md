@@ -37,4 +37,4 @@ The name comes from `BUSINESS_NAME` and the motivational line from `BUSINESS_TAG
 - `0` or `menu` returns to the menu at any time.
 - After 12 hours without activity, the next message shows the menu again.
 - Once the customer has sent their data, the bot stays quiet and forwards every message to the agent.
-- Expiry reminder to each customer 15, 7 and 1 day before (requires a Meta-approved template).
+- Expiry reminder to each customer 30, 7 and 1 day before, between 9:00 and 19:00 ([reminders.md](reminders.md)). Writing 2 starts the renewal.
