@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { Channel, InboundMessage, MediaKind, SendResult, WebhookAdapter } from './types.ts';
+import type { Channel, DownloadedMedia, InboundMessage, MediaKind, SendResult, WebhookAdapter } from './types.ts';
 
 export interface CloudApiOptions {
   /** Access token (temporary from API Setup, or a system-user token). */
@@ -42,6 +42,22 @@ export function createCloudApiChannel(opts: CloudApiOptions): Channel {
       post({ to, type: kind, [kind]: { id: mediaId, ...(caption && kind !== 'audio' ? { caption } : {}) } }),
     async markRead(messageId) {
       await post({ status: 'read', message_id: messageId }).catch(() => undefined);
+    },
+    async downloadMedia(mediaId): Promise<DownloadedMedia | null> {
+      // 1) media id → temporary URL, 2) URL → bytes (both need the token).
+      const auth = { Authorization: `Bearer ${opts.token}` };
+      const meta = await doFetch(`https://graph.facebook.com/${opts.graphVersion ?? 'v24.0'}/${mediaId}`, {
+        headers: auth,
+      });
+      if (!meta.ok) return null;
+      const info = (await meta.json()) as { url?: string; mime_type?: string };
+      if (!info.url) return null;
+      const file = await doFetch(info.url, { headers: auth });
+      if (!file.ok) return null;
+      return {
+        data: new Uint8Array(await file.arrayBuffer()),
+        mimeType: info.mime_type ?? file.headers.get('content-type') ?? 'application/octet-stream',
+      };
     },
   };
 }

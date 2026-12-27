@@ -6,6 +6,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- Free hosting: `render.yaml` Blueprint (bot + back-office on Render free, deploy after CI), bot self-ping keep-alive, docs `deploy.md` (en/es).
+- Baileys session stored in the database (`wa_auth`, migration 3) so redeploys keep WhatsApp linked; history sync off and per-message keys kept in memory only.
+- Bot API for the back-office (`BOT_API_TOKEN`): status with QR, send, relink. Back-office reply box, WhatsApp page with the QR, customer photos and documents (`media` table, downloaded from Baileys, Cloud API or Twilio).
+
+### Added
+
 - Back-office `apps/admin` (Next.js): password login with a React Three Fiber hero (shield, orbiting key, insured items), dashboard, conversations with WhatsApp-style history, cases with status actions, policies CRUD, webhook logs. `contacts.listConversations` and `contacts.count` in `@wbs/db`. Docs `admin.md` (en/es).
 
 ### Added

@@ -35,7 +35,7 @@ Baileys links the bot to a WhatsApp number the same way WhatsApp Web does: you s
 
 4. The terminal logs `baileys_connected`. From **your phone**, write `hola` to the bot number. The menu comes back.
 
-The session is saved in `data/baileys-auth/` (git-ignored). Next starts reconnect without a QR.
+The session is saved in the database (table `wa_auth`), so next starts, restarts and redeploys reconnect without a QR. With `BAILEYS_AUTH_STORE=files` it is kept in `data/baileys-auth/` instead (git-ignored). Per-message keys of the linked number are not stored, and old chat history is not synced: a bot doesn't need them. The back-office **WhatsApp** page also shows the QR.
 
 ## Variables
 

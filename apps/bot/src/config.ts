@@ -8,6 +8,10 @@ export interface BotConfig {
   provider: Provider;
   /** Public base URL of this server, when a proxy hides it (used for Twilio signatures). */
   publicUrl: string | undefined;
+  /** Bearer token the back-office uses to call /api/* (send replies, WhatsApp status). */
+  apiToken: string | undefined;
+  /** URL this server pings itself on, so free hosts that sleep when idle keep it awake. */
+  keepAliveUrl: string | undefined;
   whatsapp: {
     token: string;
     phoneNumberId: string;
@@ -24,8 +28,10 @@ export interface BotConfig {
     validateSignature: boolean;
   };
   baileys: {
-    /** Linked-device session folder (a login: never commit it). */
+    /** Linked-device session folder (a login: never commit it). Only with authStore = files. */
     authDir: string;
+    /** db: session in the database (survives redeploys); files: in authDir. */
+    authStore: 'db' | 'files';
     /** Digits only; prints a pairing code instead of a QR. */
     pairingPhone: string | undefined;
   };
@@ -101,7 +107,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
   return {
     port,
     provider,
-    publicUrl: opt(env.PUBLIC_URL),
+    // Render sets RENDER_EXTERNAL_URL for every web service.
+    publicUrl: opt(env.PUBLIC_URL) ?? opt(env.RENDER_EXTERNAL_URL),
+    apiToken: opt(env.BOT_API_TOKEN),
+    keepAliveUrl: env.KEEPALIVE === 'false' ? undefined : (opt(env.KEEPALIVE_URL) ?? opt(env.RENDER_EXTERNAL_URL)),
     whatsapp: {
       token: opt(env.WHATSAPP_TOKEN) ?? '',
       phoneNumberId: opt(env.WHATSAPP_PHONE_NUMBER_ID) ?? '',
@@ -117,6 +126,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
     },
     baileys: {
       authDir: opt(env.BAILEYS_AUTH_DIR) ?? 'data/baileys-auth',
+      authStore: env.BAILEYS_AUTH_STORE === 'files' ? 'files' : 'db',
       pairingPhone: digits(env.BAILEYS_PAIRING_PHONE),
     },
     agentPhone: digits(env.AGENT_PHONE),

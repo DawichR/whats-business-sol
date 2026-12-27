@@ -7,11 +7,11 @@ import { createRepositories, createSqliteDriver, migrate, openDatabase } from '.
 
 test('migrations apply once and are idempotent', async () => {
   const driver = createSqliteDriver(':memory:');
-  assert.deepEqual(await migrate(driver), [1, 2]);
+  assert.deepEqual(await migrate(driver), [1, 2, 3]);
   assert.deepEqual(await migrate(driver), []);
   const { rows } = await driver.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
   const tables = rows.map((r) => r.name);
-  for (const t of ['cases', 'contacts', 'messages', 'policies', 'policy_reminders', 'schema_migrations', 'webhook_logs']) {
+  for (const t of ['cases', 'contacts', 'media', 'messages', 'policies', 'policy_reminders', 'schema_migrations', 'wa_auth', 'webhook_logs']) {
     assert.ok(tables.includes(t), `missing table ${t}`);
   }
   await driver.close();
@@ -168,6 +168,31 @@ test('reminders: claim once, release to retry', async () => {
   await repos.reminders.release('P1', '2027-01-15', 7);
   assert.equal(await repos.reminders.claim('P1', '2027-01-15', 7), true);
   assert.equal(await repos.reminders.countSince(0), 2);
+});
+
+test('media: save once, read back bytes', async () => {
+  const { repos } = await openDatabase({ url: ':memory:' });
+  const data = new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x10]);
+  await repos.media.save({ messageId: 'M1', phone: '1809', mimeType: 'image/jpeg', data });
+  await repos.media.save({ messageId: 'M1', phone: '1809', mimeType: 'image/png', data: new Uint8Array([1]) });
+  const m = await repos.media.get('M1');
+  assert.equal(m?.mimeType, 'image/jpeg');
+  assert.equal(m?.size, 5);
+  assert.deepEqual([...(m?.data ?? [])], [...data]);
+  assert.deepEqual(await repos.media.idsForPhone('1809'), ['M1']);
+  assert.equal(await repos.media.get('nope'), undefined);
+});
+
+test('waAuth: write, overwrite, delete, clear', async () => {
+  const { repos } = await openDatabase({ url: ':memory:' });
+  await repos.waAuth.write('creds', '{"a":1}');
+  await repos.waAuth.write('creds', '{"a":2}');
+  await repos.waAuth.write('pre-key-1', 'x');
+  assert.equal(await repos.waAuth.read('creds'), '{"a":2}');
+  await repos.waAuth.write('pre-key-1', null);
+  assert.equal(await repos.waAuth.read('pre-key-1'), undefined);
+  await repos.waAuth.clear();
+  assert.equal(await repos.waAuth.read('creds'), undefined);
 });
 
 test('batch rolls back on error', async () => {

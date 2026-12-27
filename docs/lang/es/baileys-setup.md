@@ -35,7 +35,7 @@ Baileys conecta el bot a un número de WhatsApp igual que WhatsApp Web: escaneas
 
 4. La terminal muestra `baileys_connected`. Desde **tu teléfono**, escríbele `hola` al número del bot. Te llega el menú.
 
-La sesión queda guardada en `data/baileys-auth/` (ignorada por git). Los siguientes arranques se reconectan sin QR.
+La sesión queda guardada en la base de datos (tabla `wa_auth`), así que los siguientes arranques, reinicios y despliegues se reconectan sin QR. Con `BAILEYS_AUTH_STORE=files` se guarda en `data/baileys-auth/` (ignorada por git). No se guardan las llaves por mensaje del número vinculado ni se sincroniza el historial viejo: un bot no los necesita. La página **WhatsApp** del back-office también muestra el QR.
 
 ## Variables
 

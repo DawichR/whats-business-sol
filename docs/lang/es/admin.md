@@ -20,12 +20,13 @@ Corre el bot al mismo tiempo en otra terminal (`pnpm start:bot`).
 | --- | --- |
 | Login | Formulario de contraseña y la animación 3D (escudo, llave que gira, auto, casa y corazón sobre un pedestal) |
 | Inicio | Casos abiertos, mensajes en 24 h, clientes, pólizas que vencen en 30 días, recordatorios enviados en 7 días y errores en 24 h; casos recientes y próximos vencimientos |
-| Conversaciones | Cada cliente con su último mensaje; al hacer clic se ve todo el historial estilo WhatsApp y sus casos |
+| Conversaciones | Cada cliente con su último mensaje; al hacer clic se ve todo el historial estilo WhatsApp (con las fotos y documentos que envió), sus casos y un cuadro para **responder** |
 | Casos | Filtro por estado; **Tomar** (en proceso), **Cerrar**, **Reabrir** |
 | Pólizas | Agregar o actualizar una póliza (lo mismo que `/poliza`), lista con aviso de vencimiento, eliminar |
 | Registros | Últimos 200 registros del webhook/socket con estado, duración y errores |
+| WhatsApp | Estado de la conexión y número; el **QR para vincular** el número del bot (se actualiza solo); botón para vincular de nuevo |
 
-Las respuestas al cliente las sigue enviando el agente desde WhatsApp (`/r teléfono texto`): la sesión de WhatsApp vive en el proceso del bot.
+Las respuestas que se escriben en el panel salen por la API del bot (`BOT_URL` + `BOT_API_TOKEN`), porque la sesión de WhatsApp vive en el proceso del bot. El agente también puede responder desde WhatsApp con `/r teléfono texto`. Los archivos que mandan los clientes se guardan en la tabla `media` (hasta 8 MB cada uno) y solo los ven administradores con sesión iniciada.
 
 ## Seguridad
 
@@ -43,6 +44,7 @@ Hecha con **React Three Fiber** (renderizador de React para three.js) y utilidad
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | Sí | Contraseña para entrar |
 | `ADMIN_SESSION_SECRET` | No | Secreto extra para la cookie de sesión |
+| `BOT_URL`, `BOT_API_TOKEN` | Para responder y la página WhatsApp | Dónde está el bot y el token compartido de la API |
 | `DATABASE_URL`, `DATABASE_AUTH_TOKEN` | Las mismas del bot | El back-office lee la misma base |
 | `BUSINESS_NAME` | No | Se muestra en el encabezado y el título |
 | `REMINDER_TIMEZONE`, `REMINDER_DAYS` | No | Las fechas se muestran en esa zona; el calendario de recordatorios aparece en Pólizas |

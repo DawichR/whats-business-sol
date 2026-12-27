@@ -23,6 +23,13 @@ export interface SendResult {
   id: string | null;
 }
 
+/** A file the customer sent, downloaded from the provider. */
+export interface DownloadedMedia {
+  data: Uint8Array;
+  mimeType: string;
+  fileName?: string | undefined;
+}
+
 /** What the bot needs from any WhatsApp provider. */
 export interface Channel {
   readonly name: string;
@@ -31,6 +38,8 @@ export interface Channel {
   sendMedia(to: string, kind: MediaKind, mediaId: string, caption?: string): Promise<SendResult>;
   /** Shows the blue ticks to the customer. Best-effort. */
   markRead(messageId: string): Promise<void>;
+  /** Downloads a file the customer sent, by its channel media id (to show it in the back-office). */
+  downloadMedia?(mediaId: string): Promise<DownloadedMedia | null>;
 }
 
 /** An incoming webhook HTTP request, as the server received it. */

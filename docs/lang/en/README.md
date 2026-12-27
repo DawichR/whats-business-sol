@@ -8,6 +8,7 @@
 | [workflow.md](workflow.md) | Setup on macOS/Windows, GitHub flow, CI/CD, protecting `main`. |
 | [architecture.md](architecture.md) | Monorepo layout, ports and adapters, stack per environment, cache, back-office, CI, phases. |
 | [bot-flow.md](bot-flow.md) | The conversation menu and replies the bot sends. |
+| [deploy.md](deploy.md) | Free hosting on Render for the client trial (step by step). |
 | [admin.md](admin.md) | Back-office: run it, pages, security, 3D hero. |
 | [reminders.md](reminders.md) | Policy-expiry reminders: registering policies, schedule, variables. |
 | [baileys-setup.md](baileys-setup.md) | Fastest local test: link a spare number like WhatsApp Web (unofficial). |

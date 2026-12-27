@@ -58,6 +58,8 @@ const botStarted = new Promise<void>((r) => {
   botReady = r;
 });
 let closeBaileys: (() => void) | undefined;
+let whatsappStatus: (() => Record<string, unknown>) | undefined;
+let relinkWhatsapp: (() => Promise<void>) | undefined;
 if (config.provider === 'twilio') {
   channel = createTwilioChannel({
     accountSid: config.twilio.accountSid,
@@ -71,6 +73,7 @@ if (config.provider === 'twilio') {
   const authDir = isAbsolute(dir) ? dir : resolve(repoRoot, dir);
   const conn = await connectBaileys({
     authDir,
+    authStore: config.baileys.authStore === 'db' ? db.repos.waAuth : undefined,
     pairingPhone: config.baileys.pairingPhone,
     onMessage: async (m) => {
       await botStarted;
@@ -80,6 +83,8 @@ if (config.provider === 'twilio') {
   });
   channel = conn.channel;
   closeBaileys = conn.close;
+  whatsappStatus = () => ({ ...conn.status() });
+  relinkWhatsapp = conn.relink;
   webhook = noWebhook('baileys');
 } else {
   channel = createCloudApiChannel({
@@ -150,8 +155,24 @@ const server = createBotServer({
   verifyToken: config.provider === 'cloud-api' ? config.whatsapp.verifyToken : undefined,
   publicUrl: config.publicUrl,
   info: { db: db.driver.kind, cache: cache.kind, channel: channel.name },
+  apiToken: config.apiToken,
+  status: whatsappStatus,
+  relink: relinkWhatsapp,
   log,
 });
+
+// Free hosts (Render) put a web service to sleep after ~15 min without incoming requests, which
+// would also drop the WhatsApp socket. A light self-ping every 10 minutes keeps it awake.
+let keepAlive: ReturnType<typeof setInterval> | undefined;
+if (config.keepAliveUrl) {
+  const target = `${config.keepAliveUrl.replace(/\/$/, '')}/health`;
+  keepAlive = setInterval(() => {
+    fetch(target, { signal: AbortSignal.timeout(15_000) }).catch((err: Error) =>
+      log('keepalive_failed', { error: err.message }),
+    );
+  }, 10 * 60_000);
+  keepAlive.unref();
+}
 
 server.listen(config.port, () => {
   log('listening', {
@@ -166,6 +187,8 @@ server.listen(config.port, () => {
           ? Boolean(config.whatsapp.appSecret)
           : 'n/a',
     agent: config.agentPhone ? 'set' : 'not set',
+    api: config.apiToken ? 'on' : 'off',
+    keepAlive: config.keepAliveUrl ? 'on' : 'off',
     reminders: config.reminders.enabled
       ? `${config.reminders.days.join(',')} days, ${config.reminders.hours.from}-${config.reminders.hours.until} ${config.reminders.timeZone}`
       : 'off',
@@ -175,6 +198,7 @@ server.listen(config.port, () => {
 async function shutdown(signal: string) {
   log('shutdown', { signal });
   reminders.stop();
+  if (keepAlive) clearInterval(keepAlive);
   closeBaileys?.();
   server.close();
   await server.idle();
