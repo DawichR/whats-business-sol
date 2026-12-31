@@ -4,7 +4,7 @@ Everything runs on free plans:
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Bot (Baileys) | Render, free web service | Keeps itself awake with a self-ping every 10 min; WhatsApp session stored in Turso |
+| Bot (Baileys) | Render, free web service | Kept awake by a GitHub Actions ping every 5 min (`.github/workflows/keepalive.yml`); WhatsApp session stored in Turso |
 | Back-office | Render, free web service | Sleeps when unused; the first visit after a pause takes about a minute |
 | Database | Turso (already in use) | Same database for bot and back-office |
 
@@ -44,4 +44,5 @@ New merges to `main` deploy automatically once CI passes (`autoDeployTrigger: ch
 | Back-office shows "No se pudo contactar al bot" | Check `BOT_URL` (no trailing path) and that the bot service is live. A sleeping bot wakes in ~1 minute. |
 | WhatsApp page says "Sin vincular" after a while | WhatsApp unlinked the device (or the phone logged out). Press **Generar un QR nuevo** and scan again. |
 | The bot answers twice | The bot is also running on your Mac with the same number: stop it. |
+| The bot fell asleep (its logs start again after a gap, WhatsApp asks to reconnect) | Check the **Keep-alive** workflow runs in GitHub Actions. GitHub may delay scheduled runs; for extra safety add a free monitor (UptimeRobot or cron-job.org) on `https://joan-seguros-bot.onrender.com/health` every 5 min. |
 | Render suspended the services | The month's 750 free hours ran out. They come back on the 1st, or move to a paid instance. |
