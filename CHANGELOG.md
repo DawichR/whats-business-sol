@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+
+- Bot slept on Render's free plan despite the self-ping: new `Keep-alive` GitHub Actions workflow pings `/health` every 5 minutes.
+
 ### Added
 
 - Free hosting: `render.yaml` Blueprint (bot + back-office on Render free, deploy after CI), bot self-ping keep-alive, docs `deploy.md` (en/es).
