@@ -34,8 +34,10 @@ Fases 1 a 5 terminadas: esqueleto, CI/CD, docs, flujo del menú, base de datos, 
 | Changelog | `CHANGELOG.md` | Agregar entradas bajo **Unreleased** |
 | Bot de WhatsApp (servidor del webhook) | `apps/bot` | `pnpm dev:bot`; ver [bot.md](bot.md). Corre Node con `--use-system-ca` (funciona detrás de VPN/proxy que inspeccionan TLS) |
 | Configuración del bot | `apps/bot/src/config.ts` | Variables de entorno, validadas al arrancar |
-| Pruebas del bot (26) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real, recordatorios) |
+| Pruebas del bot (29) | `apps/bot/test/` | `pnpm test` (canal simulado, servidor HTTP real, recordatorios) |
 | Back-office | `apps/admin` (Next.js, animación con React Three Fiber) | `pnpm dev:admin` → http://localhost:3001, requiere `ADMIN_PASSWORD`; ver [admin.md](admin.md) |
+| Simulador web | `apps/admin/app/demo`, `apps/bot/src/simulator.ts`, `POST /api/simulate` | Página pública `/demo`: probar el flujo real del bot en el navegador sin WhatsApp |
+| Lista blanca | `ALLOWED_NUMBERS` (bot) | Solo esos números reciben respuesta |
 | Pruebas del back-office (3) | `apps/admin/test/` | `pnpm test` (cookie de sesión, formato) |
 | Recordatorios de vencimiento | `apps/bot/src/reminders.ts`, `packages/core/src/reminders.ts`, tabla `policy_reminders` | El agente registra pólizas con `/poliza`; se envían 30, 7 y 1 día antes, de 9 a 19 hora local; ver [reminders.md](reminders.md) |
 | Canales de WhatsApp | `packages/channels` | Cloud API y Twilio: canal (enviar) + adaptador de webhook (verificar, leer); se elige con `WHATSAPP_PROVIDER` |

@@ -34,8 +34,10 @@ Phases 1–5 done: skeleton, CI/CD, docs, menu flow, database, cache, and the Wh
 | Changelog | `CHANGELOG.md` | Add entries under **Unreleased** |
 | WhatsApp bot (webhook server) | `apps/bot` | `pnpm dev:bot`; see [bot.md](bot.md). Runs Node with `--use-system-ca` (works behind TLS-inspecting VPNs/proxies) |
 | Bot configuration | `apps/bot/src/config.ts` | Env variables, validated at start |
-| Bot tests (26) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server, reminders) |
+| Bot tests (29) | `apps/bot/test/` | `pnpm test` (fake channel, real HTTP server, reminders) |
 | Back-office | `apps/admin` (Next.js, React Three Fiber hero) | `pnpm dev:admin` → http://localhost:3001, needs `ADMIN_PASSWORD`; see [admin.md](admin.md) |
+| Web simulator | `apps/admin/app/demo`, `apps/bot/src/simulator.ts`, `POST /api/simulate` | Public `/demo` page: try the real bot flow in the browser without WhatsApp |
+| Allow-list | `ALLOWED_NUMBERS` (bot) | Only those numbers get answers |
 | Back-office tests (3) | `apps/admin/test/` | `pnpm test` (session cookie, formatting) |
 | Expiry reminders | `apps/bot/src/reminders.ts`, `packages/core/src/reminders.ts`, table `policy_reminders` | Agent registers policies with `/poliza`; sent 30, 7, 1 days before, 9-19 local; see [reminders.md](reminders.md) |
 | WhatsApp channels | `packages/channels` | Cloud API and Twilio: channel (send) + webhook adapter (verify, parse); pick with `WHATSAPP_PROVIDER` |

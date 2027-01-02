@@ -31,6 +31,12 @@ Everything runs on free plans:
 
 New merges to `main` deploy automatically once CI passes (`autoDeployTrigger: checksPass`).
 
+## Demo without a WhatsApp number
+
+The back-office includes a public **web simulator** at `https://joan-seguros-admin.onrender.com/demo`: a WhatsApp-style chat that runs the real bot (menu, quotes, photos, cases, reminders) without any phone number. Send that link to the client to try it as a customer, and the panel link to see the other side. Simulated customers use numbers starting with 999, so nothing ever reaches a real WhatsApp.
+
+If you do link a real number (even a personal one), set `ALLOWED_NUMBERS` on the bot to the numbers that may test it: everyone else is ignored.
+
 ## What to send the client
 
 - The back-office URL and the password.

@@ -24,6 +24,11 @@ export interface BotDeps {
   instagramUrl?: string | undefined;
   facebookUrl?: string | undefined;
   sessionResetHours?: number;
+  /**
+   * When set, only these numbers (plus the agent and the web simulator) get answers; everyone else
+   * is ignored and not stored. Lets you test on a personal number without answering your contacts.
+   */
+  allowedNumbers?: Set<string> | undefined;
   /** IANA zone for "today" in agent commands (default America/Santo_Domingo). */
   timeZone?: string;
   /** Reminder schedule, shown when the agent registers a policy. */
@@ -33,7 +38,7 @@ export interface BotDeps {
 }
 
 export interface HandleResult {
-  /** false when the message was a duplicate (Meta retry) and was skipped. */
+  /** false when the message was a duplicate (Meta retry) or from a number outside the allow-list. */
   processed: boolean;
   replies: number;
   caseId?: number;
@@ -120,6 +125,11 @@ export function createBot(deps: BotDeps) {
   }
 
   async function handle(msg: InboundMessage): Promise<HandleResult> {
+    const allowed = deps.allowedNumbers;
+    if (allowed && !allowed.has(msg.from) && msg.from !== deps.agentPhone && !msg.from.startsWith('999')) {
+      log('ignored_not_allowed', { from: msg.from.slice(0, -4).replace(/\d/g, '•') + msg.from.slice(-4) });
+      return { processed: false, replies: 0 };
+    }
     if (!(await deps.cache.setIfAbsent(cacheKeys.processedMessage(msg.id), 1, cacheTtl.processedMessage))) {
       log('duplicate', { id: msg.id });
       return { processed: false, replies: 0 };

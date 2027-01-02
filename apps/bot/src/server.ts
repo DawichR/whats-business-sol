@@ -1,6 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
-import type { WebhookAdapter, WebhookRequest } from '@wbs/channels';
+import { randomUUID } from 'node:crypto';
+import type { DownloadedMedia, InboundMessage, WebhookAdapter, WebhookRequest } from '@wbs/channels';
+import { isSimPhone } from './simulator.ts';
 import type { Repositories } from '@wbs/db';
 import type { Bot } from './bot.ts';
 
@@ -21,6 +23,8 @@ export interface ServerDeps {
   status?: (() => Record<string, unknown>) | undefined;
   /** Forgets the WhatsApp session and starts a new link (Baileys). */
   relink?: (() => Promise<void>) | undefined;
+  /** Web simulator: holds an uploaded file for the bot to store. Off when undefined. */
+  simulator?: { attach(mediaId: string, file: DownloadedMedia): void } | undefined;
   log?: (event: string, data?: Record<string, unknown>) => void;
 }
 
@@ -29,13 +33,16 @@ const MAX_BODY = 1_000_000;
 const sha = (v: string) => createHash('sha256').update(v).digest();
 const safeEqual = (a: string, b: string) => timingSafeEqual(sha(a), sha(b));
 
-function readBody(req: IncomingMessage): Promise<Buffer> {
+/** Simulator uploads carry a base64 file (up to ~8 MB). */
+const SIM_MAX_BODY = 12_000_000;
+
+function readBody(req: IncomingMessage, max = MAX_BODY): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
     req.on('data', (c: Buffer) => {
       size += c.length;
-      if (size > MAX_BODY) {
+      if (size > max) {
         reject(new Error('body too large'));
         req.destroy();
       } else chunks.push(c);
@@ -51,6 +58,7 @@ function readBody(req: IncomingMessage): Promise<Buffer> {
  * - GET  /webhook  → Meta verification handshake (Cloud API)
  * - POST /webhook  → incoming messages (answered 200 at once, processed right after)
  * - GET  /api/status, POST /api/send, POST /api/relink → back-office API (Bearer token)
+ * - POST /api/simulate → a message from the web simulator (Bearer token)
  */
 export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<void> } {
   const log = deps.log ?? (() => undefined);
@@ -118,6 +126,57 @@ export function createBotServer(deps: ServerDeps): Server & { idle(): Promise<vo
       } catch (err) {
         log('api_send_failed', { to, error: (err as Error).message });
         return json(502, { error: (err as Error).message });
+      }
+    }
+    if (req.method === 'POST' && path === '/api/simulate') {
+      if (!deps.simulator) return json(404, { error: 'simulator disabled' });
+      let body: {
+        from?: unknown;
+        name?: unknown;
+        text?: unknown;
+        media?: { base64?: unknown; mimeType?: unknown; fileName?: unknown };
+      };
+      try {
+        body = JSON.parse((await readBody(req, SIM_MAX_BODY)).toString('utf8')) as typeof body;
+      } catch {
+        return json(400, { error: 'invalid JSON or too large' });
+      }
+      const from = String(body.from ?? '');
+      const text = String(body.text ?? '').trim().slice(0, 4000);
+      if (!isSimPhone(from)) return json(400, { error: 'from must be a simulator number (999 + 8 digits)' });
+      const id = `sim-${randomUUID()}`;
+      let type = 'text';
+      if (body.media && typeof body.media.base64 === 'string') {
+        const mimeType = String(body.media.mimeType ?? 'application/octet-stream');
+        type = mimeType.startsWith('image/') ? 'image' : mimeType.startsWith('audio/') ? 'audio' : 'document';
+        deps.simulator.attach(id, {
+          data: new Uint8Array(Buffer.from(body.media.base64, 'base64')),
+          mimeType,
+          fileName: typeof body.media.fileName === 'string' ? body.media.fileName : undefined,
+        });
+      } else if (!text) {
+        return json(400, { error: 'text or media is required' });
+      }
+      const msg: InboundMessage = {
+        id,
+        from,
+        name: String(body.name ?? '').trim().slice(0, 60) || null,
+        type,
+        text,
+        hasMedia: type !== 'text',
+        mediaId: type !== 'text' ? id : null,
+        timestamp: Date.now(),
+      };
+      const started = Date.now();
+      try {
+        const r = await deps.bot.handle(msg);
+        await deps.repos.webhookLogs
+          .add({ channel: 'simulator', statusCode: 200, durationMs: Date.now() - started, summary: '1 message(s)', error: null })
+          .catch(() => undefined);
+        return json(200, { ok: true, id, replies: r.replies });
+      } catch (err) {
+        log('simulate_failed', { error: (err as Error).message });
+        return json(500, { error: (err as Error).message });
       }
     }
     if (req.method === 'POST' && path === '/api/relink') {

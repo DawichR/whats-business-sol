@@ -24,6 +24,7 @@ Run the bot at the same time in another terminal (`pnpm start:bot`).
 | Casos | Filter by status; **Tomar** (in progress), **Cerrar**, **Reabrir** |
 | Pólizas | Add or update a policy (same data as `/poliza`), list with expiry badges, delete |
 | Registros | Last 200 webhook/socket logs with status, duration and errors |
+| Simulador (`/demo`, public) | WhatsApp-style chat in the browser that runs the real bot flow without WhatsApp: share the link so the client can try it as a customer. Chats appear under Conversaciones as "Simulador ####-####" |
 | WhatsApp | Connection state and number; the **QR to link** the bot number (refreshes by itself); button to link again |
 
 Replies typed in the panel go through the bot's API (`BOT_URL` + `BOT_API_TOKEN`), because the WhatsApp session lives in the bot process. The agent can still reply from WhatsApp with `/r phone text`. Files customers send are stored in the `media` table (up to 8 MB each) and served only to signed-in admins.

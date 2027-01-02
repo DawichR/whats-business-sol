@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import { createCloudApiWebhook, createTwilioWebhook, twilioSignature, type WebhookAdapter } from '@wbs/channels';
 import { loadConfig } from '../src/config.ts';
 import { createBotServer } from '../src/server.ts';
-import { setup } from './helpers.ts';
+import { createRoutingChannel } from '../src/simulator.ts';
+import { fakeChannel, msg, setup } from './helpers.ts';
 
 async function start(appSecret?: string, webhook: WebhookAdapter = createCloudApiWebhook(appSecret)) {
   const ctx = await setup();
@@ -274,4 +275,61 @@ test('config: API token, keep-alive from Render, session store', () => {
   const local = loadConfig({ WHATSAPP_PROVIDER: 'baileys', BAILEYS_AUTH_STORE: 'files', KEEPALIVE: 'false' });
   assert.equal(local.baileys.authStore, 'files');
   assert.equal(local.keepAliveUrl, undefined);
+});
+
+test('simulator: runs the same flow, stores the chat and files, never sends to WhatsApp', async () => {
+  const real = fakeChannel();
+  const routed = createRoutingChannel(real);
+  const ctx = await setup({ channel: routed.channel, agentPhone: '18090000000' });
+  const server = createBotServer({
+    bot: ctx.bot,
+    repos: ctx.db.repos,
+    webhook: createCloudApiWebhook(),
+    apiToken: 't',
+    simulator: routed,
+  });
+  await new Promise<void>((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const post = (body: unknown) =>
+    fetch(`${base}/api/simulate`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer t', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const sim = '99912345678';
+
+  assert.equal((await post({ from: '18291112222', text: 'hola' })).status, 400);
+  assert.equal((await post({ from: sim, name: 'Demo', text: 'hola' })).status, 200);
+  await post({ from: sim, text: '1' });
+  await post({ from: sim, text: '1' });
+  const photo = await post({
+    from: sim,
+    text: 'matrícula',
+    media: { base64: Buffer.from([1, 2, 3]).toString('base64'), mimeType: 'image/jpeg', fileName: 'placa.jpg' },
+  });
+  const { id } = (await photo.json()) as { id: string };
+
+  const history = await ctx.db.repos.messages.listByPhone(sim);
+  assert.match(history.find((m) => m.direction === 'out')?.body ?? '', /Bienvenido|Gracias por escribirnos/);
+  assert.equal((await ctx.db.repos.media.get(id))?.fileName, 'placa.jpg');
+  // Nothing went to the simulated number; the agent got a note instead of the (fake) file.
+  assert.equal(real.sent.some((s) => s.to === sim), false);
+  assert.match(real.sent.filter((s) => s.to === '18090000000').map((s) => s.body).join('\n'), /Nuevo caso/);
+  await new Promise((r) => server.close(r));
+});
+
+test('allow-list: other numbers are ignored and not stored', async () => {
+  const { bot, db, channel } = await setup({ allowedNumbers: new Set(['18291112222']) });
+  assert.equal((await bot.handle(msg('18095550000', 'hola'))).processed, false);
+  assert.equal((await db.repos.messages.listByPhone('18095550000')).length, 0);
+  assert.equal((await bot.handle(msg('18291112222', 'hola'))).processed, true);
+  assert.equal(channel.sent.length, 1);
+});
+
+test('config: allow-list parsing and simulator switch', () => {
+  const c = loadConfig({ WHATSAPP_PROVIDER: 'baileys', ALLOWED_NUMBERS: '+1 (829) 111-2222, 18095550000' });
+  assert.deepEqual([...(c.allowedNumbers ?? [])], ['18291112222', '18095550000']);
+  assert.equal(c.simulatorEnabled, true);
+  assert.equal(loadConfig({ WHATSAPP_PROVIDER: 'baileys' }).allowedNumbers, undefined);
+  assert.equal(loadConfig({ WHATSAPP_PROVIDER: 'baileys', SIMULATOR_ENABLED: 'false' }).simulatorEnabled, false);
 });
