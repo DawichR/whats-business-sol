@@ -96,7 +96,7 @@ export function Simulator({ business }: { business: string }) {
     setSending(true);
     setError(null);
     const tempId = `tmp-${Date.now()}`;
-    const preview = file && file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+    const preview = file?.type.startsWith('image/') ? URL.createObjectURL(file as File) : null;
     setMessages((m) => [
       ...m,
       {
@@ -191,7 +191,7 @@ export function Simulator({ business }: { business: string }) {
           );
         })}
         {sending && (
-          <div className="sim-bubble bot sim-typing" aria-label="El bot está escribiendo">
+          <div className="sim-bubble bot sim-typing" role="status" aria-label="El bot está escribiendo">
             <span />
             <span />
             <span />
