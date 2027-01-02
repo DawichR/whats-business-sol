@@ -10,6 +10,10 @@ export interface BotConfig {
   publicUrl: string | undefined;
   /** Bearer token the back-office uses to call /api/* (send replies, WhatsApp status). */
   apiToken: string | undefined;
+  /** Only these numbers get answers (empty = everyone). */
+  allowedNumbers: Set<string> | undefined;
+  /** Web simulator (/api/simulate) on or off. */
+  simulatorEnabled: boolean;
   /** URL this server pings itself on, so free hosts that sleep when idle keep it awake. */
   keepAliveUrl: string | undefined;
   whatsapp: {
@@ -110,6 +114,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
     // Render sets RENDER_EXTERNAL_URL for every web service.
     publicUrl: opt(env.PUBLIC_URL) ?? opt(env.RENDER_EXTERNAL_URL),
     apiToken: opt(env.BOT_API_TOKEN),
+    allowedNumbers: parseNumberList(env.ALLOWED_NUMBERS),
+    simulatorEnabled: env.SIMULATOR_ENABLED !== 'false',
     keepAliveUrl: env.KEEPALIVE === 'false' ? undefined : (opt(env.KEEPALIVE_URL) ?? opt(env.RENDER_EXTERNAL_URL)),
     whatsapp: {
       token: opt(env.WHATSAPP_TOKEN) ?? '',
@@ -144,4 +150,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BotConfig {
     database: { url: dbUrl, authToken: dbToken },
     cache: { upstashUrl: opt(env.UPSTASH_REDIS_REST_URL), upstashToken: opt(env.UPSTASH_REDIS_REST_TOKEN) },
   };
+}
+
+/** "1809 555 1234, +18295550000" → Set of digit strings; undefined when empty. */
+export function parseNumberList(value: string | undefined): Set<string> | undefined {
+  const list = (value ?? '')
+    .split(/[,;\n]+/)
+    .map((v) => v.replace(/\D/g, ''))
+    .filter((v) => v.length >= 8);
+  return list.length ? new Set(list) : undefined;
 }

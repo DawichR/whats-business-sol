@@ -25,6 +25,9 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             {l.label}
           </Link>
         ))}
+        <a href="/demo" target="_blank" rel="noreferrer">
+          Simulador ↗
+        </a>
         <span className="spacer" />
         <form action={logout}>
           <button type="submit" className="ghost small">

@@ -15,6 +15,7 @@ import { openDatabase } from '@wbs/db';
 import { createBot } from './bot.ts';
 import { ConfigError, loadConfig } from './config.ts';
 import { createReminderJob } from './reminders.ts';
+import { createRoutingChannel } from './simulator.ts';
 import { createBotServer } from './server.ts';
 
 // Load the repo-root .env when present (local development). In the cloud, variables come from the host.
@@ -100,8 +101,12 @@ function noWebhook(name: string): WebhookAdapter {
   return { name, verify: () => false, parse: () => [], ack: { contentType: 'text/plain', body: '' } };
 }
 
+// Simulated customers (web simulator, phones starting with 999) never reach WhatsApp.
+const routed = createRoutingChannel(channel);
+
 const bot = createBot({
-  channel,
+  channel: routed.channel,
+  allowedNumbers: config.allowedNumbers,
   repos: db.repos,
   cache,
   agentPhone: config.agentPhone,
@@ -117,7 +122,7 @@ const bot = createBot({
 
 const reminders = createReminderJob({
   repos: db.repos,
-  channel,
+  channel: routed.channel,
   days: config.reminders.days,
   timeZone: config.reminders.timeZone,
   hours: config.reminders.hours,
@@ -158,6 +163,7 @@ const server = createBotServer({
   apiToken: config.apiToken,
   status: whatsappStatus,
   relink: relinkWhatsapp,
+  simulator: config.simulatorEnabled ? routed : undefined,
   log,
 });
 
@@ -188,6 +194,8 @@ server.listen(config.port, () => {
           : 'n/a',
     agent: config.agentPhone ? 'set' : 'not set',
     api: config.apiToken ? 'on' : 'off',
+    simulator: config.simulatorEnabled && config.apiToken ? 'on' : 'off',
+    allowList: config.allowedNumbers ? `${config.allowedNumbers.size} number(s)` : 'off',
     keepAlive: config.keepAliveUrl ? 'on' : 'off',
     reminders: config.reminders.enabled
       ? `${config.reminders.days.join(',')} days, ${config.reminders.hours.from}-${config.reminders.hours.until} ${config.reminders.timeZone}`

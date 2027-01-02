@@ -21,6 +21,7 @@ test('safeEqual compares strings of any length', () => {
 test('format helpers', () => {
   assert.equal(formatPhone('18095551234'), '+1 809 555 1234');
   assert.equal(formatPhone('34600111222'), '+34600111222');
+  assert.equal(formatPhone('99912345678'), 'Simulador 1234-5678');
   assert.equal(preview('  hola\n\nmundo  '), 'hola mundo');
   assert.equal(preview('x'.repeat(100), 10), `${'x'.repeat(9)}…`);
   assert.equal(timeAgo(1_000_000, 1_000_000 + 30_000), 'ahora');

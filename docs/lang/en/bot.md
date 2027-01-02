@@ -46,6 +46,8 @@ Use `https://<tunnel>/webhook` as the Callback URL in Meta ([whatsapp-setup.md](
 | `SESSION_RESET_HOURS` | No | Default 12 |
 | `BOT_API_TOKEN` | No | Turns on the back-office API: `GET /api/status`, `POST /api/send` `{to, text}`, `POST /api/relink` (Bearer token) |
 | `KEEPALIVE_URL` / `KEEPALIVE` | No | Self-ping every 10 min to stay awake on free hosts; defaults to Render's `RENDER_EXTERNAL_URL`; `KEEPALIVE=false` turns it off |
+| `ALLOWED_NUMBERS` | No | Comma-separated numbers: only they (plus the agent and the simulator) get answers; others are ignored and not stored. Use it to test on a personal number |
+| `SIMULATOR_ENABLED` | No | `false` turns off the web simulator (`POST /api/simulate`, needs `BOT_API_TOKEN`) |
 | `BAILEYS_AUTH_STORE` | No | `db` (default: WhatsApp session in the database) or `files` (`BAILEYS_AUTH_DIR`) |
 | `REMINDERS_ENABLED`, `REMINDER_DAYS`, `REMINDER_HOURS`, `REMINDER_TIMEZONE` | No | Expiry reminders; defaults `true`, `30,7,1`, `9-19`, `America/Santo_Domingo` ([reminders.md](reminders.md)) |
 | `PORT` | No | Default 3000 |

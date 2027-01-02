@@ -30,6 +30,7 @@ export function timeAgo(epochMs: number, now = Date.now()): string {
 /** 18095551234 → +1 809 555 1234 (other lengths: + and digits). */
 export function formatPhone(digits: string): string {
   const d = digits.replace(/\D/g, '');
+  if (/^999\d{8}$/.test(d)) return `Simulador ${d.slice(3, 7)}-${d.slice(7)}`;
   const m = d.match(/^1(\d{3})(\d{3})(\d{4})$/);
   return m ? `+1 ${m[1]} ${m[2]} ${m[3]}` : `+${d}`;
 }

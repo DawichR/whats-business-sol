@@ -4,6 +4,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- Web simulator: public `/demo` page (WhatsApp-style, responsive) that runs the real bot flow without WhatsApp; simulated customers use 999 numbers, files included; `POST /api/simulate` in the bot.
+- `ALLOWED_NUMBERS`: the bot answers only those numbers (plus agent and simulator).
+
 ### Fixed
 
 - Bot slept on Render's free plan despite the self-ping: new `Keep-alive` GitHub Actions workflow pings `/health` every 5 minutes.

@@ -35,9 +35,15 @@ export default async function Conversation({ params }: { params: Promise<{ phone
             {formatPhone(contact.phone)} · cliente desde {formatDateTime(contact.createdAt)}
           </p>
         </div>
-        <Link className="button" href={`https://wa.me/${contact.phone}`} target="_blank" rel="noreferrer">
-          Abrir en WhatsApp
-        </Link>
+        {contact.phone.startsWith('999') ? (
+          <Link className="button ghost" href="/demo" target="_blank" rel="noreferrer">
+            Abrir simulador
+          </Link>
+        ) : (
+          <Link className="button" href={`https://wa.me/${contact.phone}`} target="_blank" rel="noreferrer">
+            Abrir en WhatsApp
+          </Link>
+        )}
       </header>
 
       {cases.length > 0 && (
